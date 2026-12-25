@@ -13220,8 +13220,50 @@ ${e.body}`],{type:'text/plain'});const a=document.createElement('a');a.href=URL.
   if(detailLooksUseful)return `<div class="cc-ls-live-clock" aria-label="Live game status">${safe(detail)}</div>`;
   return `<div class="cc-ls-live-clock cc-ls-clock-unavailable">Live · game clock not supplied</div>`;
  }
+ const CC_MARKET_INTELLIGENCE_URL = "https://calvin-market-intelligence.tcfeemail.workers.dev";
+ const ccMarketFavorites = new Map();
+ let ccMarketRequestToken = 0;
+ function ccMarketKey(g){
+  const names=(g.competitions?.[0]?.competitors||[]).map(t=>{
+   const q=t.team||t.athlete||t.roster||t;return q.displayName||q.shortDisplayName||q.fullName||q.name||'';
+  }).filter(Boolean).sort().join('|').toLowerCase();
+  return String(g.id||g.uid||'')+'|'+names;
+ }
+ async function refreshMarketFavorites(){
+  if(!CC_MARKET_INTELLIGENCE_URL||CC_MARKET_INTELLIGENCE_URL.includes('PASTE_'))return;
+  const token=++ccMarketRequestToken, games=allGames.filter(g=>(g.competitions?.[0]?.competitors||[]).length>=2);
+  try{
+   const response=await fetch(CC_MARKET_INTELLIGENCE_URL.replace(/\/$/,'')+'/market-favorites',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({games:games.map(g=>({
+     id:g.id||g.uid||'',name:g.name||g.shortName||'',_leagueName:g._leagueName||'',
+     competitions:g.competitions
+    }))})
+   });
+   if(!response.ok)throw new Error('Market data service returned '+response.status);
+   const data=await response.json();if(token!==ccMarketRequestToken)return;
+   for(const item of data.favorites||[]){
+    const game=games.find(g=>String(g.id||g.uid||'')===String(item.id));
+    if(!game||!item.favorite)continue;
+    ccMarketFavorites.set(ccMarketKey(game),item.favorite);
+   }
+   render();
+  }catch(error){console.warn('Calvin & Co. Market Intelligence:',error);}
+ }
  function marketFavoriteSide(g){
   const competitors=g.competitions?.[0]?.competitors||[];
+  const market=ccMarketFavorites.get(ccMarketKey(g));
+  if(market?.competitor){
+    const hit=competitors.find(t=>{
+      const q=t.team||t.athlete||t.roster||t;
+      const n=q.displayName||q.shortDisplayName||q.fullName||q.name||'';
+      return n.toLowerCase()===String(market.competitor).toLowerCase();
+    });
+    if(hit){
+    if(competitors.length>2){const q=hit.team||hit.athlete||hit.roster||hit;return q.displayName||q.shortDisplayName||q.fullName||q.name||'';}
+    return hit.homeAway||((competitors.indexOf(hit)===0)?'away':'home');
+  }
+  }
   if(competitors.length!==2)return '';
   const oddsList=g.competitions?.[0]?.odds||g.odds||[];
   const odds=Array.isArray(oddsList)?oddsList[0]:oddsList;
@@ -13239,8 +13281,10 @@ ${e.body}`],{type:'text/plain'});const a=document.createElement('a');a.href=URL.
   }
   return '';
  }
- function fanFavoriteBadge(){
-  return '<span class="cc-ls-fan-favorite" title="Market favorite identified by verified odds supplied by the ESPN scoreboard feed"><i aria-hidden="true"></i>FAN FAVORITE</span>';
+ function fanFavoriteBadge(g){
+  const m=ccMarketFavorites.get(ccMarketKey(g));
+  const detail=m?`${m.source} · ${(Number(m.probability)*100).toFixed(1)}% implied probability${m.updatedAt?' · updated '+new Date(m.updatedAt).toLocaleTimeString():''}`:'Market favorite from available scoreboard odds';
+  return `<span class="cc-ls-fan-favorite" title="${safe(detail)}"><i aria-hidden="true"></i>FAN FAVORITE${m?` · ${(Number(m.probability)*100).toFixed(0)}%`:''}</span>`;
  }
  function gameCard(g){
   const c=g.competitions?.[0]||{},teams=c.competitors||[],away=teams.find(t=>t.homeAway==='away')||teams[0]||{},home=teams.find(t=>t.homeAway==='home')||teams[1]||{},state=statusOf(g),type=g.status?.type||{},live=state==='in',final=state==='post';
@@ -13254,7 +13298,7 @@ ${e.body}`],{type:'text/plain'});const a=document.createElement('a');a.href=URL.
   const awayLost=final&&numericScores&&awayScore<homeScore;
   const homeLost=final&&numericScores&&homeScore<awayScore;
   const tied=final&&numericScores&&awayScore===homeScore;
-  const favoriteSide=marketFavoriteSide(g);const competitor=(t,result='')=>{const entity=t.team||t.athlete||t.roster||t;const photo=entity.logo||entity.headshot?.href||entity.image||'';const name=entity.shortDisplayName||entity.displayName||entity.fullName||entity.name||'Competitor';const fav=isFavorite(name);const marker=result==='win'?'<span class="cc-ls-result-marker cc-ls-result-win" aria-label="Winner">W</span>':result==='loss'?'<span class="cc-ls-result-marker cc-ls-result-loss" aria-label="Loser">L</span>':result==='tie'?'<span class="cc-ls-result-marker cc-ls-result-tie" aria-label="Tie">T</span>':'';return `<div class="cc-ls-team">${marker}${photo?`<img src="${safe(photo)}" alt="" loading="lazy" onerror="this.style.display='none'">`:''}<span class="cc-ls-team-name">${safe(name)}</span><button type="button" class="cc-ls-fav ${fav?'is-favorite':''}" data-favorite="${safe(name)}" data-favorite-type="${t.athlete||entity.headshot?'Player':'Team'}" aria-label="${fav?'Remove':'Add'} ${safe(name)} ${fav?'from':'to'} favorites" title="${fav?'Following':'Follow'} ${safe(name)}">${fav?'★':'☆'}</button>${favoriteSide===t.homeAway?fanFavoriteBadge():(!favoriteSide&&teams.length===2?'<span class="cc-ls-market-unavailable" title="The current scoreboard feed did not provide verified market odds for this game">MARKET ODDS UNAVAILABLE</span>':'')}</div>`;};
+  const favoriteSide=marketFavoriteSide(g);const competitor=(t,result='')=>{const entity=t.team||t.athlete||t.roster||t;const photo=entity.logo||entity.headshot?.href||entity.image||'';const name=entity.shortDisplayName||entity.displayName||entity.fullName||entity.name||'Competitor';const fav=isFavorite(name);const marker=result==='win'?'<span class="cc-ls-result-marker cc-ls-result-win" aria-label="Winner">W</span>':result==='loss'?'<span class="cc-ls-result-marker cc-ls-result-loss" aria-label="Loser">L</span>':result==='tie'?'<span class="cc-ls-result-marker cc-ls-result-tie" aria-label="Tie">T</span>':'';return `<div class="cc-ls-team">${marker}${photo?`<img src="${safe(photo)}" alt="" loading="lazy" onerror="this.style.display='none'">`:''}<span class="cc-ls-team-name">${safe(name)}</span><button type="button" class="cc-ls-fav ${fav?'is-favorite':''}" data-favorite="${safe(name)}" data-favorite-type="${t.athlete||entity.headshot?'Player':'Team'}" aria-label="${fav?'Remove':'Add'} ${safe(name)} ${fav?'from':'to'} favorites" title="${fav?'Following':'Follow'} ${safe(name)}">${fav?'★':'☆'}</button>${(favoriteSide===t.homeAway||favoriteSide===name)?fanFavoriteBadge(g):(!favoriteSide&&teams.length===2?'<span class="cc-ls-market-unavailable" title="The current scoreboard feed did not provide verified market odds for this game">MARKET ODDS UNAVAILABLE</span>':'')}</div>`;};
   const when= g.date?new Date(g.date).toLocaleTimeString('en-US',{timeZone:'America/Phoenix',hour:'numeric',minute:'2-digit'}):'';
   const notificationSearch=[g.name,g.shortName,...(g.competitions?.[0]?.competitors||[]).map(t=>competitorInfo(t).name)].filter(Boolean).join(" ");return `<article class="cc-ls-game" data-cc-game-search="${safe(notificationSearch)}"><div class="cc-ls-game-top"><span class="cc-ls-state ${live?'live':final?'final':'upcoming'}">${live?'● LIVE':safe(status)}</span><span class="cc-ls-competition">${safe(g.name||g.shortName||'Game')}</span></div>${live?liveClockMarkup(g):''}<div class="cc-ls-teamrow">${competitor(away,awayWon?'win':awayLost?'loss':tied?'tie':'')}<strong class="cc-ls-score">${safe(away.score??'—')}</strong></div><div class="cc-ls-teamrow">${competitor(home,homeWon?'win':homeLost?'loss':tied?'tie':'')}<strong class="cc-ls-score">${safe(home.score??'—')}</strong></div><div class="cc-ls-game-bottom"><span>${safe(broadcast||venue||when)}</span><a href="${safe(link)}" class="cc-ls-game-details" onclick="return window.ccOpenPopupLink(event,this.href)">Match details ↗</a></div></article>`;
  }
@@ -13266,7 +13310,7 @@ ${e.body}`],{type:'text/plain'});const a=document.createElement('a');a.href=URL.
   if(key==='upcoming')matches.sort((a,b)=>new Date(a.date||0)-new Date(b.date||0));
   return matches;
  }
- function openStat(key){const meta=statMeta[key];if(!meta)return;statViewFilter=meta.filter;$('ccLsStatTitle').textContent=meta.title;$('ccLsStatDescription').textContent=meta.description;const matches=statGames(key);$('ccLsStatList').innerHTML=matches.length?matches.map(g=>{const c=g.competitions?.[0]||{},competitors=c.competitors||[],isFieldEvent=competitors.length>2||/golf|pga|lpga|liv golf/i.test([g._sport,g._category,g._leagueName,g.name,g.shortName].join(' '));const teamName=x=>{const q=x.team||x.athlete||x.roster||x;return q.shortDisplayName||q.displayName||q.fullName||q.name||'Competitor';};const state=statusOf(g),status=state==='in'?'LIVE':state==='post'?'FINAL':'UPCOMING',favoriteSide=marketFavoriteSide(g);const scoreVals=!isFieldEvent&&competitors.length===2?competitors.map(x=>Number.parseFloat(String(x.score??'').replace(/,/g,''))):[];const hasScores=scoreVals.length===2&&competitors.every(x=>x.score!==undefined&&x.score!==null&&String(x.score).trim()!=='')&&scoreVals.every(Number.isFinite);const scores=hasScores?competitors.map(x=>x.score).join(' – '):'';const tied=status==='FINAL'&&hasScores&&scoreVals[0]===scoreVals[1];const awayMarker=tied?'tie':status==='FINAL'&&hasScores&&scoreVals[0]!==scoreVals[1]?(scoreVals[0]>scoreVals[1]?'win':'loss'):'';const homeMarker=tied?'tie':status==='FINAL'&&hasScores&&scoreVals[0]!==scoreVals[1]?(scoreVals[1]>scoreVals[0]?'win':'loss'):'';const matchup=isFieldEvent?(g.name||g.shortName||g._leagueName||'Tournament'):(competitors.length===2?`<span class="cc-ls-stat-team">${awayMarker?`<i class="cc-ls-stat-result ${awayMarker}" aria-label="${awayMarker==='win'?'Winner':'Loser'}">${awayMarker==='win'?'W':awayMarker==='tie'?'T':'L'}</i>`:''}${favoriteSide===competitors[0].homeAway?fanFavoriteBadge():(!favoriteSide?'<span class="cc-ls-market-unavailable">MARKET ODDS UNAVAILABLE</span>':'')}${safe(teamName(competitors[0]))}</span><span class="cc-ls-stat-vs">vs</span><span class="cc-ls-stat-team">${homeMarker?`<i class="cc-ls-stat-result ${homeMarker}" aria-label="${homeMarker==='win'?'Winner':'Loser'}">${homeMarker==='win'?'W':homeMarker==='tie'?'T':'L'}</i>`:''}${favoriteSide===competitors[1].homeAway?fanFavoriteBadge():(!favoriteSide?'<span class="cc-ls-market-unavailable">MARKET ODDS UNAVAILABLE</span>':'')}${safe(teamName(competitors[1]))}</span>`:(competitors.map(teamName).map(safe).join(' vs ')||g.name||g.shortName||'Scheduled event'));const time=g.date?new Date(g.date).toLocaleTimeString('en-US',{timeZone:'America/Phoenix',hour:'numeric',minute:'2-digit'}):'';return `<div class="cc-ls-stat-row"><strong>${matchup}</strong><small>${safe(g._leagueName||'Sports event')} · ${status}${g._isYesterday?' · YESTERDAY':''}${scores?' · '+safe(scores):''}${time?' · '+safe(time):''}</small>${status==='LIVE'?liveClockMarkup(g):''}</div>`;}).join(''):'<div class="cc-ls-stat-empty">No events currently appear in this category. The list will update when the scoreboard refreshes.</div>';statDialog.hidden=false;document.body.style.overflow='hidden';$('ccLsStatClose')?.focus();}
+ function openStat(key){const meta=statMeta[key];if(!meta)return;statViewFilter=meta.filter;$('ccLsStatTitle').textContent=meta.title;$('ccLsStatDescription').textContent=meta.description;const matches=statGames(key);$('ccLsStatList').innerHTML=matches.length?matches.map(g=>{const c=g.competitions?.[0]||{},competitors=c.competitors||[],isFieldEvent=competitors.length>2||/golf|pga|lpga|liv golf/i.test([g._sport,g._category,g._leagueName,g.name,g.shortName].join(' '));const teamName=x=>{const q=x.team||x.athlete||x.roster||x;return q.shortDisplayName||q.displayName||q.fullName||q.name||'Competitor';};const state=statusOf(g),status=state==='in'?'LIVE':state==='post'?'FINAL':'UPCOMING',favoriteSide=marketFavoriteSide(g);const scoreVals=!isFieldEvent&&competitors.length===2?competitors.map(x=>Number.parseFloat(String(x.score??'').replace(/,/g,''))):[];const hasScores=scoreVals.length===2&&competitors.every(x=>x.score!==undefined&&x.score!==null&&String(x.score).trim()!=='')&&scoreVals.every(Number.isFinite);const scores=hasScores?competitors.map(x=>x.score).join(' – '):'';const tied=status==='FINAL'&&hasScores&&scoreVals[0]===scoreVals[1];const awayMarker=tied?'tie':status==='FINAL'&&hasScores&&scoreVals[0]!==scoreVals[1]?(scoreVals[0]>scoreVals[1]?'win':'loss'):'';const homeMarker=tied?'tie':status==='FINAL'&&hasScores&&scoreVals[0]!==scoreVals[1]?(scoreVals[1]>scoreVals[0]?'win':'loss'):'';const soloFavorite=competitors.length>2?competitors.find(x=>{const q=x.team||x.athlete||x.roster||x;return (q.displayName||q.shortDisplayName||q.fullName||q.name||'')===favoriteSide;}):null;const matchup=isFieldEvent?(soloFavorite?`<span class="cc-ls-stat-team">${fanFavoriteBadge(g)}${safe(teamName(soloFavorite))}</span>`:(g.name||g.shortName||g._leagueName||'Tournament')):(competitors.length===2?`<span class="cc-ls-stat-team">${awayMarker?`<i class="cc-ls-stat-result ${awayMarker}" aria-label="${awayMarker==='win'?'Winner':'Loser'}">${awayMarker==='win'?'W':awayMarker==='tie'?'T':'L'}</i>`:''}${favoriteSide===competitors[0].homeAway?fanFavoriteBadge(g):(!favoriteSide?'<span class="cc-ls-market-unavailable">MARKET ODDS UNAVAILABLE</span>':'')}${safe(teamName(competitors[0]))}</span><span class="cc-ls-stat-vs">vs</span><span class="cc-ls-stat-team">${homeMarker?`<i class="cc-ls-stat-result ${homeMarker}" aria-label="${homeMarker==='win'?'Winner':'Loser'}">${homeMarker==='win'?'W':homeMarker==='tie'?'T':'L'}</i>`:''}${favoriteSide===competitors[1].homeAway?fanFavoriteBadge(g):(!favoriteSide?'<span class="cc-ls-market-unavailable">MARKET ODDS UNAVAILABLE</span>':'')}${safe(teamName(competitors[1]))}</span>`:(competitors.map(teamName).map(safe).join(' vs ')||g.name||g.shortName||'Scheduled event'));const time=g.date?new Date(g.date).toLocaleTimeString('en-US',{timeZone:'America/Phoenix',hour:'numeric',minute:'2-digit'}):'';return `<div class="cc-ls-stat-row"><strong>${matchup}</strong><small>${safe(g._leagueName||'Sports event')} · ${status}${g._isYesterday?' · YESTERDAY':''}${scores?' · '+safe(scores):''}${time?' · '+safe(time):''}</small>${status==='LIVE'?liveClockMarkup(g):''}</div>`;}).join(''):'<div class="cc-ls-stat-empty">No events currently appear in this category. The list will update when the scoreboard refreshes.</div>';statDialog.hidden=false;document.body.style.overflow='hidden';$('ccLsStatClose')?.focus();}
  function closeStat(){statDialog.hidden=true;document.body.style.overflow='';}
  function render(){
   const todayGames=allGames.filter(g=>!g._isYesterday);
@@ -13366,6 +13410,7 @@ ${e.body}`],{type:'text/plain'});const a=document.createElement('a');a.href=URL.
    // This makes Upcoming and its "View these games" list chronological.
    .sort((a,b)=>sortRank(a)-sortRank(b)||new Date(a.date||0)-new Date(b.date||0));
   checkFavoriteUpdates(allGames);
+  refreshMarketFavorites();
   $('ccLsUpdated').textContent='Updated '+new Intl.DateTimeFormat('en-US',{timeZone:'America/Phoenix',hour:'numeric',minute:'2-digit',second:'2-digit'}).format(new Date());
   const failed=results.filter(r=>r.status==='rejected').length;
   if(!allGames.length){$('ccLsContent').innerHTML='<div class="cc-ls-error"><strong>Score feeds temporarily unavailable</strong><small>ESPN did not return events for the selected leagues. Try refreshing in a moment.</small></div>';}
