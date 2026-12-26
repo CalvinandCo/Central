@@ -9951,7 +9951,20 @@ const back=dlg.querySelector('.back');
  dlg.querySelector('form').onsubmit=e=>{e.preventDefault();const q=input.value.trim();q?search(q):league(sel.value);};
 })();
 </script>
-<div aria-labelledby="ccLsStatTitle" aria-modal="true" class="cc-ls-stat-dialog" hidden="" id="ccLsStatDialog" role="dialog"><div class="cc-ls-stat-dialog-backdrop" data-stat-close=""></div><section class="cc-ls-stat-panel"><button aria-label="Close description" class="cc-ls-stat-close" data-stat-close="" type="button">×</button><div class="cc-ls-eyebrow">SCOREBOARD BREAKDOWN</div><h3 id="ccLsStatTitle">Scoreboard details</h3><p id="ccLsStatDescription"></p><div class="cc-ls-stat-list" id="ccLsStatList"></div><div class="cc-ls-stat-actions"><button id="ccLsStatView" type="button">View these games</button></div></section></div>
+<div aria-labelledby="ccLsStatTitle" aria-modal="true" class="cc-ls-stat-dialog" hidden="" id="ccLsStatDialog" role="dialog"><div class="cc-ls-stat-dialog-backdrop" data-stat-close=""></div><section class="cc-ls-stat-panel"><button aria-label="Close description" class="cc-ls-stat-close" data-stat-close="" type="button">×</button><div class="cc-ls-eyebrow">SCOREBOARD BREAKDOWN</div><h3 id="ccLsStatTitle">Scoreboard details</h3><p id="ccLsStatDescription"></p><div class="cc-ls-stat-list" id="ccLsStatList"></div><div class="cc-ls-stat-actions cc-ls-stat-actions-sport">
+ <label class="cc-ls-stat-sport-label" for="ccLsStatSportChoice"><span>SPORT</span>
+  <select id="ccLsStatSportChoice" aria-label="Choose a sport to view">
+   <option value="all">All sports</option>
+   <option value="football">🏈 Football</option>
+   <option value="basketball">🏀 Basketball</option>
+   <option value="hockey">🏒 Hockey</option>
+   <option value="soccer">⚽ Soccer</option>
+   <option value="tennis">🎾 Tennis</option>
+   <option value="other">⛳ Golf &amp; other sports</option>
+  </select>
+ </label>
+ <button id="ccLsStatView" type="button">View these games <span aria-hidden="true">→</span></button>
+</div></section></div>
 
 <div aria-labelledby="ccLsNewsTitle" aria-modal="true" class="cc-ls-news-dialog" hidden id="ccLsNewsDialog" role="dialog">
  <div class="cc-ls-news-backdrop" data-news-close></div>
@@ -13962,7 +13975,7 @@ ${e.body}`],{type:'text/plain'});const a=document.createElement('a');a.href=URL.
   $('ccLsLiveCount').textContent=live;$('ccLsUpcomingCount').textContent=upcoming;$('ccLsFinalCount').textContent=final;$('ccLsTotalCount').textContent=todayGames.length;$('ccLsTomorrowCount').textContent=tomorrowGames.length;
   const grouped=new Map();for(const g of games){const k=g._leagueName;if(!grouped.has(k))grouped.set(k,[]);grouped.get(k).push(g);}
   if(!games.length){$('ccLsContent').innerHTML=`<div class="cc-ls-empty"><strong>${allGames.length?(active==='final'?'No completed matches found for today or yesterday':'No matches match this filter'):'No games listed yet'}</strong><small>${allGames.length?'Try another sport filter.':'The selected leagues have no events available in the current feed.'}</small></div>`;return;}
-  $('ccLsContent').innerHTML=[...grouped].map(([name,items])=>`<section class="cc-ls-league"><div class="cc-ls-league-head"><strong>${safe(items[0]._icon)} ${safe(name)}</strong><span>${items.length} ${items.length===1?'EVENT':'EVENTS'}</span></div><div class="cc-ls-games">${items.map(gameCard).join('')}</div></section>`).join('');
+  $('ccLsContent').innerHTML=[...grouped].map(([name,items])=>`<section class="cc-ls-league" data-category="${safe(items[0]._category||'other')}"><div class="cc-ls-league-head"><strong>${safe(items[0]._icon)} ${safe(name)}</strong><span>${items.length} ${items.length===1?'EVENT':'EVENTS'}</span></div><div class="cc-ls-games">${items.map(gameCard).join('')}</div></section>`).join('');
   renderFavoriteList();
  }
  function ccTvSafe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -14067,7 +14080,7 @@ ${e.body}`],{type:'text/plain'});const a=document.createElement('a');a.href=URL.
  document.querySelectorAll('#ccLsFilters button').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.filter;document.querySelectorAll('#ccLsFilters button').forEach(x=>x.classList.toggle('active',x===b));render();}));
  document.querySelectorAll('#ccLiveScoreboard [data-stat]').forEach(b=>b.addEventListener('click',()=>openStat(b.dataset.stat)));
  statDialog.querySelectorAll('[data-stat-close]').forEach(b=>b.addEventListener('click',closeStat));
- $('ccLsStatView').addEventListener('click',()=>{active=statViewFilter;document.querySelectorAll('#ccLsFilters button').forEach(x=>x.classList.toggle('active',x.dataset.filter===active));closeStat();render();$('ccLsContent').scrollIntoView({behavior:'smooth',block:'start'});});
+ $('ccLsStatView').addEventListener('click',()=>{const chosen=$('ccLsStatSportChoice')?.value||'all';active=chosen==='all'?statViewFilter:chosen;document.querySelectorAll('#ccLsFilters button').forEach(x=>x.classList.toggle('active',x.dataset.filter===active));closeStat();render();const first=chosen==='all'?$('ccLsContent'):document.querySelector('#ccLsContent .cc-ls-league[data-category="'+chosen+'"]');(first||$('ccLsContent')).scrollIntoView({behavior:'smooth',block:'start'});});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!statDialog.hidden)closeStat();});
  $('ccLsRefresh').addEventListener('click',refresh);
 
@@ -23899,6 +23912,36 @@ table { max-width: 100%; }
  setTimeout(install,1200);
 })();
 </script>
+
+
+
+
+
+<style id="cc-ls-stat-sport-selector-style">
+#ccLsStatDialog .cc-ls-stat-actions-sport{
+ display:flex;align-items:end;justify-content:flex-end;gap:10px;flex-wrap:wrap;
+}
+#ccLsStatDialog .cc-ls-stat-sport-label{
+ display:flex;flex-direction:column;gap:5px;min-width:180px;flex:1 1 180px;
+ color:#83d9eb;font:800 .58rem/1.2 system-ui,sans-serif;letter-spacing:.15em;
+}
+#ccLsStatDialog #ccLsStatSportChoice{
+ box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:9px 12px;
+ border:1px solid rgba(103,204,229,.4);border-radius:10px;
+ background:#091a2a;color:#eaf6ff;font:600 .83rem system-ui,sans-serif;
+}
+#ccLsStatDialog #ccLsStatView{
+ min-height:44px;white-space:nowrap;
+}
+@media(max-width:560px){
+ #ccLsStatDialog .cc-ls-stat-actions-sport{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;
+ }
+ #ccLsStatDialog .cc-ls-stat-sport-label{min-width:0;flex:initial;font-size:.54rem}
+ #ccLsStatDialog #ccLsStatSportChoice{min-height:44px;padding:8px 7px;font-size:.73rem}
+ #ccLsStatDialog #ccLsStatView{min-height:44px;padding:9px 11px;font-size:.72rem}
+}
+</style>
 </body></html>
 
 <style id="ccmt-footer-exact-mobile-composition">
