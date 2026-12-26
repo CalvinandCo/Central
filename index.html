@@ -1738,7 +1738,8 @@ header:before,header:after{display:none!important}
 /* Phones only: show both newspapers in the desktop arrangement. */
 @media(max-width:650px){
  .cft-newsstand .cft-newsstand-display{grid-template-columns:minmax(0,1.2fr) minmax(0,1.4fr) minmax(0,1.2fr);gap:8px;padding:15px 4px;min-height:0}
- .cft-newsstand .cft-paper-stack{display:flex;min-width:0;min-height:175px;padding:10px 6px}
+ .cft-newsstand .cft-paper-stack{display:flex;min-width:0;min-height:0;padding:7px 6px;gap:5px}
+ .cft-newsstand .cft-paper-lines{height:10px}
  .cft-newsstand .cft-paper-stack strong{font-size:clamp(.65rem,3vw,1.4rem);letter-spacing:-.07em;overflow-wrap:normal!important;word-break:normal!important;hyphens:manual!important}
  .cft-newsstand .cft-paper-label,.cft-newsstand .cft-paper-stack small{font-size:.4rem;letter-spacing:.06em}
  .cft-newsstand .cft-newsstand-center{min-width:0;gap:10px}
@@ -10360,12 +10361,6 @@ const back=dlg.querySelector('.back');
 
 
 
-<div class="cc247-player-heading cc247-channel-heading"><span><i></i> ARISE NEWS</span><span>LIVE BROADCAST</span></div>
-<div class="cc247-cinema-frame">
-<div class="cc247-screen-top"><span>CALVIN &amp; CO. · ARISE NEWS</span><span>LIVE</span></div>
-<div class="cc247-video-wrap"><iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/1tYNoWenZBo?rel=0&amp;playsinline=1" title="Arise News — Live Broadcast"></iframe></div>
-<div class="cc247-screen-bottom"><span>ARISE NEWS</span><span>AFRICA · INTERNATIONAL NEWS</span></div>
-</div>
 </div>
 <section aria-label="Calvin and Company live news articles" class="cc247-newsroom" id="cc247-newsroom">
  <div class="cc247-newsroom-head"><div><div class="cc247-newsroom-kicker">THE CALVIN &amp; CO. EDITORIAL DESK</div><h3>Latest News &amp; Intelligence</h3><p class="cc247-newsroom-intro">A live, image-led news desk organized by network. Stories are ordered newest to oldest and limited to the past six months, with direct links to each publisher.</p></div><div class="cc247-newsroom-live"><i></i><span>LIVE PUBLISHER UPDATES</span></div></div>
@@ -10845,7 +10840,8 @@ form.addEventListener('submit',e=>{e.preventDefault();if(input.value.trim().leng
 <p id="ccResetNow" role="status">Nothing playing.</p>
 <div id="ccResetList"></div>
 <h2 style="margin-top:28px">Binaural beats</h2>
-<p><strong>Wear stereo headphones.</strong> Each ear gets a slightly different tone, and you perceive the difference as a beat. Research on anxiety, sleep, attention and pain is mixed and still early. No beat is specific to a body part, so these are relaxation or focus settings, not treatments. Don’t use them while driving, and check with a doctor first if you have epilepsy or seizures.</p>
+<p><strong>Wear stereo headphones.</strong> A binaural beat is the difference between two tones delivered separately to the ears. Choose among four clearly labeled listening presets based on conventional EEG frequency bands: delta (2 Hz), theta (6 Hz), alpha (10 Hz), and beta (18 Hz). These band names describe ranges observed in brain activity; they do <em>not</em> establish that listening at the same frequency reliably changes brain activity or treats a symptom. No preset is assigned to an organ, body part, diagnosis, or disease. Research on entrainment and clinical benefits remains mixed, and no optimal frequency has been established. Stop if listening causes discomfort; do not use while driving. If you have a seizure disorder or sound sensitivity, ask your clinician before use.</p>
+<p class="cc-binaural-evidence" style="font-size:.78rem;color:#a9c2b9;line-height:1.55;margin:10px 0 16px"><strong>Research notes:</strong> A 2023 systematic review found inconsistent EEG-entrainment results (5 studies supportive, 8 contradictory, 1 mixed). A 2024 stress review found mixed results and no established optimal frequency. A 2026 theta-specific meta-analysis (13 RCTs; 630 adults) reported a possible pain benefit, but rated the pain evidence low-certainty; anxiety and cognition could not be pooled because outcomes were too heterogeneous. This supports keeping theta available as a research-informed listening option, not prescribing it for pain or any diagnosis. These four options are exploratory listening presets—not medical recommendations. <a href="https://doi.org/10.1371/journal.pone.0286023">2023 EEG systematic review</a> · <a href="https://doi.org/10.1080/18387357.2024.2374759">2024 stress systematic review</a> · <a href="https://doi.org/10.1016/j.explore.2026.103471">2026 theta meta-analysis</a>.</p>
 <div id="ccBeatList"></div>
 <script>
 (()=>{
@@ -10884,23 +10880,40 @@ function play(button,name,hz,beat){
   $('ccResetNow').textContent='Playing '+name+(beat?' binaural beat: '+beat+' Hz (left '+hz+' Hz, right '+(hz+beat)+' Hz)':' at '+hz+' Hz')+' until you press Stop.';
 }
 const az=(x,y)=>x.localeCompare(y,'en',{numeric:true,sensitivity:'base'});
-// Beat in Hz by purpose. Anything not listed uses 10 Hz (relaxed alpha).
-const beats={'Insomnia':2,'Deep sleep':2,'Winding down':6,'Fatigue':18,'Morning energy':18,'Full body reset':8,'Focus':16,'Memory':40,'Mental clarity':14,'Brain':14,'Confidence':12,'Intuition':6,'Grief':6,'Fear and guilt':6,'Panic and overwhelm':6};
-const toneOnly=['Brainwave ranges','Chakra tones','Earth and meditation','Solfeggio tones'];
-function add(target,group,entries,binaural){
+function addToneLibrary(target,group,entries){
   const box=document.createElement('div'),title=document.createElement('h3'),grid=document.createElement('div');
   title.textContent=group;grid.className='grid';box.append(title,grid);target.append(box);
   entries.forEach(([name,hz])=>{
-    const beat=binaural?beats[name]||10:0,base=binaural&&(hz<100||hz>500)?200:hz;
     const b=document.createElement('button'),s=document.createElement('small');
-    b.type='button';b.setAttribute('aria-pressed','false');b.textContent=name;s.textContent=beat?beat+' Hz beat, '+base+' Hz tone':hz+' Hz';b.append(s);
-    b.dataset.find=(group+' '+name+' '+(beat||hz)).toLowerCase();b.onclick=()=>play(b,name,base,beat);grid.append(b);
+    b.type='button';b.setAttribute('aria-pressed','false');b.textContent=name;s.textContent=hz+' Hz';b.append(s);
+    b.dataset.find=(group+' '+name+' '+hz).toLowerCase();b.onclick=()=>play(b,name,hz,0);grid.append(b);
   });
 }
 Object.keys(data).sort(az).forEach(group=>{
   const entries=data[group].split(',').map(item=>{const cut=item.lastIndexOf(' ');return[item.slice(0,cut),Number(item.slice(cut+1))];}).sort((x,y)=>az(x[0],y[0]));
-  add(list,group,entries,false);
-  if(!toneOnly.includes(group))add($('ccBeatList'),group,entries,true);
+  addToneLibrary(list,group,entries);
+});
+
+// A small, transparent set of listening presets. These are conventional EEG-band
+// labels, not clinically validated protocols or condition-specific recommendations.
+// Binaural beat = right carrier minus left carrier. 200 Hz is an audible carrier
+// chosen for implementation consistency, not claimed to be an optimal carrier.
+const BINAURAL_CARRIER_HZ=200;
+const beatPresets=[
+  {name:'Delta-range',band:'0.5–4 Hz EEG band',beat:2,description:'Very slow beat difference; often discussed in sleep research, but not a proven sleep treatment.'},
+  {name:'Theta-range',band:'4–8 Hz EEG band',beat:6,description:'Slow beat difference; studied in relaxation, anxiety and memory experiments, with mixed results.'},
+  {name:'Alpha-range',band:'8–13 Hz EEG band',beat:10,description:'Mid-range beat difference; commonly studied for relaxed wakefulness, without established clinical benefit.'},
+  {name:'Beta-range',band:'13–30 Hz EEG band',beat:18,description:'Faster beat difference; studied in attention and alertness tasks, but no reliable effect is established.'}
+];
+const beatBox=$('ccBeatList');
+beatPresets.forEach(preset=>{
+  const box=document.createElement('div'),title=document.createElement('h3'),grid=document.createElement('div');
+  title.textContent=preset.name+' · '+preset.band;grid.className='grid';box.append(title,grid);beatBox.append(box);
+  const b=document.createElement('button'),s=document.createElement('small');
+  b.type='button';b.setAttribute('aria-pressed','false');b.textContent=preset.name;
+  s.textContent=preset.beat+' Hz beat · '+BINAURAL_CARRIER_HZ+' Hz left / '+(BINAURAL_CARRIER_HZ+preset.beat)+' Hz right';b.append(s);
+  b.title=preset.description;b.dataset.find=(preset.name+' '+preset.band+' '+preset.beat+' '+preset.description).toLowerCase();
+  b.onclick=()=>play(b,preset.name,BINAURAL_CARRIER_HZ,preset.beat);grid.append(b);
 });
 $('ccResetStop').onclick=stop;
 $('ccResetVol').oninput=()=>{if(active)out.gain.setTargetAtTime(level(),ctx.currentTime,.05);};
@@ -11498,9 +11511,10 @@ function openCalvinTmzPopup(){
  const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function openPopup(url){const w=window.open(url,'calvinTmzStory','popup=yes,width=1180,height=850,resizable=yes,scrollbars=yes');if(w)w.focus();return false;}
  window.cftOpenWindow=function(event,url){if(event)event.preventDefault();return openPopup(url);};
- function dateLabel(value){const d=new Date(value);return Number.isNaN(d.getTime())?'TMZ NEWS DESK':new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(d);}
+ function feedDate(value){return new Date(String(value||'').replace(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d)$/,'$1T$2Z'));}
+ function dateLabel(value){const d=feedDate(value);return Number.isNaN(d.getTime())?'TMZ NEWS DESK':new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(d);}
  function render(items){
-  const valid=(items||[]).filter(x=>x&&x.title&&x.link&&/^https:\/\/(www\.)?tmz\.com\//i.test(x.link)).slice(0,24);
+  const valid=(items||[]).filter(x=>x&&x.title&&x.link&&/^https:\/\/(www\.)?tmz\.com\//i.test(x.link)).sort((a,b)=>(feedDate(b.pubDate).getTime()||0)-(feedDate(a.pubDate).getTime()||0)).slice(0,24);
   if(!valid.length)throw new Error('The feed returned no usable headlines.');
   grid.innerHTML=valid.map((x,i)=>{
    const desc=String(x.description||x.content||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,190);
