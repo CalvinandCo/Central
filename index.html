@@ -13280,15 +13280,15 @@ ${e.body}`],{type:'text/plain'});const a=document.createElement('a');a.href=URL.
   }
   return null;
  }
- async function pmEvents(tag){
+ async function pmEvents(tag,early){
   const page=async offset=>{const r=await fetch(`https://gamma-api.polymarket.com/events?tag_slug=${tag}&active=true&closed=false&limit=100&offset=${offset}`,{cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(12000):undefined});if(!r.ok)throw new Error('Polymarket '+r.status);return r.json();};
-  const first=await page(0);if(first.length<100)return first;
+  const first=await page(0);if(early)early(first);if(first.length<100)return first;
   const rest=await Promise.allSettled([100,200,300,400].map(page));
   return first.concat(...rest.filter(x=>x.status==='fulfilled').map(x=>x.value));
  }
  const pmStore=(()=>{try{return JSON.parse(localStorage.getItem('ccPmPregame'))||{};}catch(e){return {};}})(),pmTried=new Set();
  function pmKeep(key,rows){pmStore[key]=rows;try{localStorage.setItem('ccPmPregame',JSON.stringify(Object.fromEntries(Object.entries(pmStore).slice(-300))));}catch(e){}}
- const pmJson=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json();};
+ const pmJson=async u=>{const r=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(8000):undefined});if(!r.ok)throw new Error(r.status);return r.json();};
  async function pmClosing(g){
   const key=ccMarketKey(g),teams=g.competitions?.[0]?.competitors||[];
   if(pmStore[key]||pmTried.has(key)||teams.length!==2)return;pmTried.add(key);
@@ -13320,29 +13320,50 @@ ${e.body}`],{type:'text/plain'});const a=document.createElement('a');a.href=URL.
  }
  // show the last odds (under 10 minutes old) immediately while fresh ones load
  try{const c=JSON.parse(localStorage.getItem('ccPmLive'));if(c&&Date.now()-c.at<6e5)c.rows.forEach(([k,r])=>pmSet(k,r));}catch(e){}
+ function pmSave(){try{localStorage.setItem('ccPmLive',JSON.stringify({at:Date.now(),rows:[...pmData]}));}catch(e){}}
+ function pmApply(g,rows){const key=ccMarketKey(g);pmSet(key,rows);if(statusOf(g)==='pre')pmKeep(key,rows);}
+ // Backup when Polymarket has no open market: ESPN live win probability, then ESPN sportsbook line
+ async function pmEspn(g){
+  const teams=g.competitions?.[0]?.competitors||[],path=Object.keys(PM_TAGS).find(k=>PM_TAGS[k]===PM_LEAGUE[g._leagueName]);
+  if(teams.length!==2||!path)return null;
+  const data=await pmJson(`https://site.api.espn.com/apis/site/v2/sports/${path}/summary?event=${g.id}`);
+  const row=(t,p,source)=>{const x=pmEntity(t),full=x.displayName||x.shortDisplayName||x.fullName||x.name;return {name:x.shortDisplayName||full,full,p,source};};
+  const wp=statusOf(g)==='in'?(data.winprobability||[]).slice(-1)[0]:null;
+  if(wp&&Number.isFinite(wp.homeWinPercentage)){const h=wp.homeWinPercentage,tie=wp.tiePercentage||0;return teams.map(t=>row(t,t.homeAway==='home'?h:1-h-tie,'ESPN live win probability'));}
+  const line=(data.pickcenter||[]).find(x=>x.homeTeamOdds?.moneyLine&&x.awayTeamOdds?.moneyLine);if(!line)return null;
+  return teams.map(t=>{const ml=Number(line[t.homeAway+'TeamOdds'].moneyLine);return row(t,ml<0?-ml/(100-ml):100/(ml+100),'ESPN sportsbook line');});
+ }
+ async function pmFallback(g){
+  try{ // search by team name in case the league list missed this game
+   const q=(g.competitions?.[0]?.competitors||[]).map(t=>{const x=pmEntity(t);return x.name||x.shortDisplayName||x.displayName;}).join(' ');
+   const found=await pmJson(`https://gamma-api.polymarket.com/public-search?q=${encodeURIComponent(q)}&limit_per_type=20`);
+   const rows=pmMatch(g,found.events||[]);if(rows){pmApply(g,rows);return;}
+  }catch(e){console.warn('Polymarket search:',e);}
+  try{const rows=await pmEspn(g);if(rows)pmApply(g,rows);}catch(e){console.warn('ESPN odds:',e);}
+  // on a miss, keep whatever was already showing
+ }
  async function refreshMarketFavorites(){
   if(pmBusy)return;pmBusy=true;
   try{
    const games=allGames.filter(g=>statusOf(g)!=='post'),tags=[...new Set(games.map(g=>PM_LEAGUE[g._leagueName]).filter(Boolean))];
    await Promise.allSettled(tags.map(async tag=>{ // each sport appears as soon as it arrives
-    const events=await pmEvents(tag);
-    for(const g of games.filter(g=>PM_LEAGUE[g._leagueName]===tag)){
-     const key=ccMarketKey(g),rows=pmMatch(g,events);
-     if(!rows){pmData.delete(key);ccMarketFavorites.delete(key);continue;}
-     pmSet(key,rows);if(statusOf(g)==='pre')pmKeep(key,rows);
-    }
-    try{localStorage.setItem('ccPmLive',JSON.stringify({at:Date.now(),rows:[...pmData]}));}catch(e){}
-    render();
+    const mine=games.filter(g=>PM_LEAGUE[g._leagueName]===tag),done=new Set();
+    const apply=events=>{for(const g of mine){const rows=pmMatch(g,events);if(rows){pmApply(g,rows);done.add(g);}}pmSave();render();};
+    try{apply(await pmEvents(tag,apply));}catch(e){console.warn('Polymarket '+tag,e);}
+    const missed=mine.filter(g=>!done.has(g)&&(g.competitions?.[0]?.competitors||[]).length===2);
+    // live games first, a few at a time
+    missed.sort((a,b)=>(statusOf(b)==='in')-(statusOf(a)==='in'));
+    for(let i=0;i<missed.length;i+=6){await Promise.allSettled(missed.slice(i,i+6).map(pmFallback));pmSave();render();}
    }));
   }finally{pmBusy=false;}
   Promise.allSettled(allGames.filter(g=>statusOf(g)==='post').map(g=>pmClosing(g).then(render)));
  }
  function pmBadge(g,q){
-  const final=statusOf(g)==='post',rows=final?pmStore[ccMarketKey(g)]:pmData.get(ccMarketKey(g));
+  const final=statusOf(g)==='post',key=ccMarketKey(g),current=final?null:pmData.get(key),rows=current||pmStore[key];
   if(!rows||(g.competitions?.[0]?.competitors||[]).length!==2)return '';
   const name=q.displayName||q.shortDisplayName||q.fullName||q.name,row=rows.find(x=>x.full===name);if(!row)return '';
   const top=row.p===Math.max(...rows.filter(x=>x.full).map(x=>x.p));
-  return `<span class="cc-ls-fan-favorite cc-pm-badge${top?'':' cc-pm-dog'}"${final?` title="${row.book?'Sportsbook closing line (ESPN)':'Polymarket price at game start'}"`:''}><i aria-hidden="true"></i>${top?'FAN FAVORITE':'UNDERDOG'} · ${(row.p*100).toFixed(0)}%</span>`;
+  return `<span class="cc-ls-fan-favorite cc-pm-badge${top?'':' cc-pm-dog'}" title="${final?(row.book?'Sportsbook closing line (ESPN)':'Polymarket price at game start'):(row.source||(row.book?'ESPN sportsbook line':'Polymarket'))}"><i aria-hidden="true"></i>${top?'FAN FAVORITE':'UNDERDOG'} · ${(row.p*100).toFixed(0)}%${!current&&statusOf(g)==='in'?' · PREGAME':''}</span>`;
  }
  function pmStatBadge(g,t,side){
   const live=pmBadge(g,t.team||t.athlete||t.roster||t);if(live)return live;
@@ -13398,7 +13419,7 @@ ${e.body}`],{type:'text/plain'});const a=document.createElement('a');a.href=URL.
   const awayLost=final&&numericScores&&awayScore<homeScore;
   const homeLost=final&&numericScores&&homeScore<awayScore;
   const tied=final&&numericScores&&awayScore===homeScore;
-  const favoriteSide=marketFavoriteSide(g);const competitor=(t,result='')=>{const entity=t.team||t.athlete||t.roster||t;const photo=entity.logo||entity.headshot?.href||entity.image||'';const name=entity.shortDisplayName||entity.displayName||entity.fullName||entity.name||'Competitor';const fav=isFavorite(name);const marker=result==='win'?'<span class="cc-ls-result-marker cc-ls-result-win" aria-label="Winner">W</span>':result==='loss'?'<span class="cc-ls-result-marker cc-ls-result-loss" aria-label="Loser">L</span>':result==='tie'?'<span class="cc-ls-result-marker cc-ls-result-tie" aria-label="Tie">T</span>':'';return `<div class="cc-ls-team">${marker}${photo?`<img src="${safe(photo)}" alt="" loading="lazy" onerror="this.style.display='none'">`:''}<span class="cc-ls-team-name">${safe(name)}</span><button type="button" class="cc-ls-fav ${fav?'is-favorite':''}" data-favorite="${safe(name)}" data-favorite-type="${t.athlete||entity.headshot?'Player':'Team'}" aria-label="${fav?'Remove':'Add'} ${safe(name)} ${fav?'from':'to'} favorites" title="${fav?'Following':'Follow'} ${safe(name)}">${fav?'★':'☆'}</button>${pmBadge(g,entity)||((favoriteSide===t.homeAway||favoriteSide===name)?fanFavoriteBadge(g):(favoriteSide&&teams.length===2?'<span class="cc-ls-fan-favorite cc-pm-badge cc-pm-dog"><i aria-hidden="true"></i>UNDERDOG</span>':!favoriteSide&&teams.length===2&&!final?'<span class="cc-ls-market-unavailable" title="The current scoreboard feed did not provide verified market odds for this game">MARKET ODDS UNAVAILABLE</span>':''))}</div>`;};
+  const favoriteSide=marketFavoriteSide(g);const competitor=(t,result='')=>{const entity=t.team||t.athlete||t.roster||t;const photo=entity.logo||entity.headshot?.href||entity.image||'';const name=entity.shortDisplayName||entity.displayName||entity.fullName||entity.name||'Competitor';const fav=isFavorite(name);const marker=result==='win'?'<span class="cc-ls-result-marker cc-ls-result-win" aria-label="Winner">W</span>':result==='loss'?'<span class="cc-ls-result-marker cc-ls-result-loss" aria-label="Loser">L</span>':result==='tie'?'<span class="cc-ls-result-marker cc-ls-result-tie" aria-label="Tie">T</span>':'';return `<div class="cc-ls-team">${marker}${photo?`<img src="${safe(photo)}" alt="" loading="lazy" onerror="this.style.display='none'">`:''}<span class="cc-ls-team-name">${safe(name)}</span><button type="button" class="cc-ls-fav ${fav?'is-favorite':''}" data-favorite="${safe(name)}" data-favorite-type="${t.athlete||entity.headshot?'Player':'Team'}" aria-label="${fav?'Remove':'Add'} ${safe(name)} ${fav?'from':'to'} favorites" title="${fav?'Following':'Follow'} ${safe(name)}">${fav?'★':'☆'}</button>${pmBadge(g,entity)||((favoriteSide===t.homeAway||favoriteSide===name)?fanFavoriteBadge(g):(favoriteSide&&teams.length===2?'<span class="cc-ls-fan-favorite cc-pm-badge cc-pm-dog"><i aria-hidden="true"></i>UNDERDOG</span>':!favoriteSide&&teams.length===2&&!final?'<span class="cc-ls-market-unavailable" title="The current scoreboard feed did not provide verified market odds for this game">LOADING ODDS…</span>':''))}</div>`;};
   const when= g.date?new Date(g.date).toLocaleTimeString('en-US',{timeZone:'America/Phoenix',hour:'numeric',minute:'2-digit'}):'';
   const notificationSearch=[g.name,g.shortName,...(g.competitions?.[0]?.competitors||[]).map(t=>competitorInfo(t).name)].filter(Boolean).join(" ");return `<article class="cc-ls-game" data-cc-game-search="${safe(notificationSearch)}"><div class="cc-ls-game-top"><span class="cc-ls-state ${live?'live':final?'final':'upcoming'}">${live?'● ':''}${safe(status)}</span><span class="cc-ls-competition">${safe(g.name||g.shortName||'Game')}</span></div>${live?liveClockMarkup(g):''}<div class="cc-ls-teamrow">${competitor(away,awayWon?'win':awayLost?'loss':tied?'tie':'')}<strong class="cc-ls-score">${safe(away.score??'—')}</strong></div><div class="cc-ls-teamrow">${competitor(home,homeWon?'win':homeLost?'loss':tied?'tie':'')}<strong class="cc-ls-score">${safe(home.score??'—')}</strong></div><div class="cc-ls-game-bottom"><span>${safe(broadcast||venue||when)}</span><a href="${safe(link)}" class="cc-ls-game-details" onclick="return window.ccOpenPopupLink(event,this.href)">Match details ↗</a></div></article>`;
  }
