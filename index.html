@@ -13536,7 +13536,7 @@ ${e.body}`],{type:'text/plain'});const a=document.createElement('a');a.href=URL.
  {sport:'tennis',league:'atp',name:'ATP Tour',label:'ATP Tennis',category:'tennis',icon:'🎾'},
  {sport:'tennis',league:'wta',name:'WTA Tour',label:'WTA Tennis',category:'tennis',icon:'🎾'}
  ];
- let allGames=[],tomorrowGames=[],active='all';
+ let allGames=[],tomorrowGames=[],active='all',selectedDay='today',selectedStatKey='all';
  const CC_FAV_KEY='calvinCoSportsFavorites_v1',CC_ALERT_PREF='calvinCoSportsAlertsEnabled_v1',CC_ALERT_OPTIONS='calvinCoSportsAlertOptions_v2',CC_ALERT_HISTORY='calvinCoSportsAlertHistory_v1';
  let ccFavorites=[];try{ccFavorites=JSON.parse(localStorage.getItem(CC_FAV_KEY)||'[]');if(!Array.isArray(ccFavorites))ccFavorites=[];}catch(e){ccFavorites=[];}
  let ccAlertEnabled=localStorage.getItem(CC_ALERT_PREF)==='1',ccPreviousSnapshot=null,ccToastTimer=null,ccSelectedFavorite='';
@@ -13970,7 +13970,7 @@ ${e.body}`],{type:'text/plain'});const a=document.createElement('a');a.href=URL.
   if(!statDialog.hidden)fillStat(statGames(statViewKey));
   if($('ccTvResults')?.querySelector('.cc-tv-game'))ccTvRender($('ccTvLocation')?.value.trim());else pmPaint();
   const todayGames=allGames.filter(g=>!g._isYesterday);
-  const games=active==='tomorrow'?tomorrowGames:allGames.filter(g=>active==='all'?!g._isYesterday:active==='live'?(!g._isYesterday&&statusOf(g)==='in'):active==='upcoming'?(!g._isYesterday&&statusOf(g)==='pre'):active==='final'?statusOf(g)==='post':(!g._isYesterday&&g._category===active));
+  const baseGames=selectedStatKey!=='all'?statGames(selectedStatKey):selectedDay==='tomorrow'?tomorrowGames:statGames(active);const games=(active==='all'||['all','live','upcoming','final','tomorrow'].includes(active)&&active===selectedStatKey)?baseGames:baseGames.filter(g=>g._category===active);
   const live=todayGames.filter(g=>statusOf(g)==='in').length,upcoming=todayGames.filter(g=>statusOf(g)==='pre').length,final=allGames.filter(g=>statusOf(g)==='post').length;
   $('ccLsLiveCount').textContent=live;$('ccLsUpcomingCount').textContent=upcoming;$('ccLsFinalCount').textContent=final;$('ccLsTotalCount').textContent=todayGames.length;$('ccLsTomorrowCount').textContent=tomorrowGames.length;
   const grouped=new Map();for(const g of games){const k=g._leagueName;if(!grouped.has(k))grouped.set(k,[]);grouped.get(k).push(g);}
@@ -14077,10 +14077,10 @@ ${e.body}`],{type:'text/plain'});const a=document.createElement('a');a.href=URL.
   else{render();if($('ccTvLocation')?.value.trim())ccTvRender($('ccTvLocation').value.trim());if(failed)$('ccLsUpdated').textContent+=' · Some league feeds unavailable';}
   button.disabled=false;button.textContent='↻ Refresh scores';
  }
- document.querySelectorAll('#ccLsFilters button').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.filter;document.querySelectorAll('#ccLsFilters button').forEach(x=>x.classList.toggle('active',x===b));render();}));
+ document.querySelectorAll('#ccLsFilters button').forEach(b=>b.addEventListener('click',()=>{selectedDay='today';selectedStatKey=b.dataset.filter;active=b.dataset.filter;document.querySelectorAll('#ccLsFilters button').forEach(x=>x.classList.toggle('active',x===b));render();}));
  document.querySelectorAll('#ccLiveScoreboard [data-stat]').forEach(b=>b.addEventListener('click',()=>openStat(b.dataset.stat)));
  statDialog.querySelectorAll('[data-stat-close]').forEach(b=>b.addEventListener('click',closeStat));
- $('ccLsStatView').addEventListener('click',()=>{const chosen=$('ccLsStatSportChoice')?.value||'all';active=chosen==='all'?statViewFilter:chosen;document.querySelectorAll('#ccLsFilters button').forEach(x=>x.classList.toggle('active',x.dataset.filter===active));closeStat();render();const first=chosen==='all'?$('ccLsContent'):document.querySelector('#ccLsContent .cc-ls-league[data-category="'+chosen+'"]');(first||$('ccLsContent')).scrollIntoView({behavior:'smooth',block:'start'});});
+ $('ccLsStatView').addEventListener('click',()=>{const chosen=$('ccLsStatSportChoice')?.value||'all';selectedDay=statViewKey==='tomorrow'?'tomorrow':'today';selectedStatKey=statViewKey;active=chosen==='all'?statViewFilter:chosen;document.querySelectorAll('#ccLsFilters button').forEach(x=>x.classList.toggle('active',x.dataset.filter===active));closeStat();render();const first=chosen==='all'?$('ccLsContent'):document.querySelector('#ccLsContent .cc-ls-league[data-category="'+chosen+'"]');(first||$('ccLsContent')).scrollIntoView({behavior:'smooth',block:'start'});});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!statDialog.hidden)closeStat();});
  $('ccLsRefresh').addEventListener('click',refresh);
 
@@ -19814,6 +19814,84 @@ table { max-width: 100%; }
   }
 }
 </style>
+
+<style id="cc-ls-four-controls-aligned-final">
+/* Four primary scoreboard actions: equal, aligned controls on desktop and mobile.
+   Target the scoreboard by its own ID so this works regardless of its parent wrapper. */
+#ccLiveScoreboard .cc-ls-heading{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  align-items:flex-end!important;
+  gap:14px 20px!important;
+}
+#ccLiveScoreboard .cc-ls-heading>div:first-child{
+  flex:1 1 100%!important;
+  min-width:0!important;
+}
+#ccLiveScoreboard .cc-ls-controls{
+  box-sizing:border-box!important;
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:10px!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:8px 0 20px!important;
+}
+#ccLiveScoreboard .cc-ls-controls>span{
+  grid-column:1/-1!important;
+  display:block!important;
+  width:100%!important;
+  margin:0 0 2px!important;
+  padding:0 2px 8px!important;
+  border-bottom:1px solid rgba(150,190,207,.14)!important;
+  font-size:.68rem!important;
+  line-height:1.4!important;
+  text-align:left!important;
+}
+#ccLiveScoreboard .cc-ls-controls>button{
+  box-sizing:border-box!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:52px!important;
+  margin:0!important;
+  padding:11px 10px!important;
+  border-radius:12px!important;
+  font-size:clamp(.76rem,.95vw,.9rem)!important;
+  line-height:1.25!important;
+  text-align:center!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+@media(max-width:760px){
+  #ccLiveScoreboard .cc-ls-heading{display:block!important}
+  #ccLiveScoreboard .cc-ls-controls{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:10px!important;
+    margin:16px 0 19px!important;
+  }
+  #ccLiveScoreboard .cc-ls-controls>span{
+    grid-column:1/-1!important;
+    margin-bottom:2px!important;
+    padding:0 2px 9px!important;
+    font-size:.7rem!important;
+  }
+  #ccLiveScoreboard .cc-ls-controls>button{
+    min-height:56px!important;
+    padding:12px 9px!important;
+    border-radius:12px!important;
+    font-size:clamp(.78rem,3.5vw,.94rem)!important;
+    line-height:1.25!important;
+  }
+}
+@media(max-width:360px){
+  #ccLiveScoreboard .cc-ls-controls{gap:8px!important}
+  #ccLiveScoreboard .cc-ls-controls>button{min-height:52px!important;padding:10px 6px!important;font-size:.76rem!important}
+}
+</style>
 </head><body><main class="panel"><div class="brand">CALVIN &amp; CO.</div><div class="eyebrow">THE SEAT-SIDE DINING CONCIERGE</div><h1>Discover exceptional dining.</h1><p class="copy">Find highly rated five-star restaurants that deliver right to your location. Choose your country and enter the local postal code or area identifier.</p>
   <form id="diningSearch"><div class="row"><div><label for="country">COUNTRY</label><select id="country" name="country"><option value="United States" data-label="ZIP Code" selected>United States</option><option value="United Kingdom" data-label="Postcode">United Kingdom</option><option value="Canada" data-label="Postal Code">Canada</option><option value="Australia" data-label="Postcode">Australia</option><option value="New Zealand" data-label="Postcode">New Zealand</option><option value="India" data-label="PIN Code">India</option><option value="Ireland" data-label="Eircode">Ireland</option><option value="South Africa" data-label="Postal Code">South Africa</option><option value="Singapore" data-label="Postal Code">Singapore</option><option value="United Arab Emirates" data-label="Area / Postal Code">United Arab Emirates</option><option value="Philippines" data-label="ZIP Code">Philippines</option><option value="Other" data-label="Postal Code / Area">Other country</option></select></div><div><label for="postalType">POSTAL IDENTIFIER</label><select id="postalType"><option>ZIP Code</option><option>Postcode</option><option>Postal Code</option><option>PIN Code</option><option>Eircode</option><option>Area / Postal Code</option><option>City / District</option></select></div></div>
   <label for="postal">YOUR LOCATION</label><input id="postal" name="postal" autocomplete="postal-code" placeholder="Enter ZIP Code" required maxlength="100"/>
@@ -23942,6 +24020,10 @@ table { max-width: 100%; }
  #ccLsStatDialog #ccLsStatView{min-height:44px;padding:9px 11px;font-size:.72rem}
 }
 </style>
+
+<script id="cc-ls-tomorrow-sport-filter-fix">
+/* Selected date is preserved when a sport is chosen in the Games Tomorrow breakdown. */
+</script>
 </body></html>
 
 <style id="ccmt-footer-exact-mobile-composition">
