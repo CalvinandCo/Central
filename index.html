@@ -9853,53 +9853,104 @@ const back=dlg.querySelector('.back');
    const score=two&&st.state!=='pre'?c.competitors.map(t=>(t.team.abbreviation||'')+' '+(t.score?.displayValue??t.score??'')).join(' · '):'';
    const tv=(c.broadcasts||[]).map(b=>b.media?.shortName||(b.names||[]).join(', ')).filter(Boolean).join(', '),link=e.links?.[0]?.href;
    return '<div class="ccs-row"><span>'+esc(when)+'<small>Phoenix time</small></span><span>'+(two?c.competitors.map(mini).join(''):'')+esc(e.name||e.shortName)+'<small>'+esc([c.venue?.fullName,tv].filter(Boolean).join(' · '))+'</small></span><span>'+esc(score||st.shortDetail||'')+(/^https:/.test(link||'')?'<small><a target="_blank" rel="noopener" href="'+esc(link)+'">Details ↗</a></small>':'')+'</span></div>';}).join('');
-  heading(title);addTabs();body.scrollTop=0;
+  heading(title);addTabs(events);body.scrollTop=0;
  }
- // ---- Season stats: team totals and every rostered player
+ // ---- Stats: team, player and game-by-game, built to be read on a phone
  let ctx=null;
- const table=(cols,rowsList)=>'<div class="ccs-scroll"><table><thead><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+rowsList.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
- async function playerStats(path,pid){
+ const el=(tag,cls,html)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(html!==undefined)n.innerHTML=html;return n;};
+ const note=(box,text)=>{box.innerHTML='<p class="ccx-note">'+esc(text)+'</p>';};
+ const val=v=>v===undefined||v===null||v===''?'—':String(v?.displayValue??v);
+ const tiles=pairs=>'<div class="ccx-tiles">'+pairs.map(p=>'<div><b>'+esc(val(p[1]))+'</b><span>'+esc(p[0])+'</span></div>').join('')+'</div>';
+ const lines=pairs=>'<dl class="ccx-lines">'+pairs.map(p=>'<div><dt>'+esc(p[0])+'</dt><dd>'+esc(val(p[1]))+'</dd></div>').join('')+'</dl>';
+ const face=(path,id)=>{const s=path.split('/')[0],f=['soccer','tennis','golf','mma'].includes(s)?s:s==='racing'?'rpm':path.split('/')[1];return '<i class="ccx-face"><img alt="" loading="lazy" src="https://a.espncdn.com/i/headshots/'+f+'/players/full/'+encodeURIComponent(id)+'.png" onerror="this.remove()"></i>';};
+ // one category on screen at a time, picked with large buttons
+ function picker(box,groups){
+  box.innerHTML='';if(!groups.length)return false;
+  const bar=el('div','ccx-chips'),view=el('div');box.append(bar,view);
+  groups.forEach((g,i)=>{const b=el('button','',esc(g.name));b.type='button';b.onclick=()=>{[...bar.children].forEach(x=>x.setAttribute('aria-pressed',x===b));view.innerHTML='';g.draw(view);};bar.appendChild(b);if(!i)b.click();});
+  if(groups.length<2)bar.hidden=true;return true;
+ }
+ async function load(box,job,retry){note(box,'Loading stats…');try{await job();box.dataset.done='1';}catch(e){note(box,'ESPN did not return these stats. ');const b=el('button','ccx-retry','Try again');b.type='button';b.onclick=()=>load(box,job,retry);box.firstChild.appendChild(b);}}
+ async function teamStats(c,box){
+  const j=await get(API+c.path+'/teams/'+c.tid+'/statistics');
+  const cats=j.results?.stats?.categories||j.splits?.categories||[];
+  const year=j.season?.displayName||j.requestedSeason?.displayName||j.season?.year||'';
+  const ok=picker(box,cats.filter(k=>k.stats?.length).map(k=>({name:k.displayName||k.name,draw:v=>{v.innerHTML=(year?'<p class="ccx-sub">'+esc(year)+' season totals</p>':'')+lines(k.stats.map(s=>[s.displayName||s.name,s.displayValue??s.value]));}})));
+  if(!ok)note(box,'ESPN has not published team stats for this season.');
+ }
+ async function seasonStats(path,pid,box){
   const j=await get(WEB+'sports/'+path+'/athletes/'+pid+'/stats');
   const cats=(j.categories||[]).filter(c=>c.statistics?.length);
   const year=Math.max(0,...cats.flatMap(c=>c.statistics.map(s=>Number(s.season?.year)||0)));
-  const html=cats.map(c=>{const now=c.statistics.filter(s=>(Number(s.season?.year)||0)===year);if(!now.length)return '';
-   return '<h5>'+esc(c.displayName||c.name)+'</h5>'+table(c.displayNames||c.labels||c.names||[],now.map(s=>s.stats||[]));}).join('');
-  return html?'<p class="ccs-season">'+esc(now_label(cats,year))+'</p>'+html:'<p>ESPN has not published season stats for this player.</p>';
+  const ok=picker(box,cats.map(c=>({c,now:c.statistics.filter(s=>(Number(s.season?.year)||0)===year)})).filter(x=>x.now.length).map(({c,now})=>({name:c.displayName||c.name,draw:v=>{const names=c.displayNames||c.labels||c.names||[];
+   v.innerHTML=now.map(s=>'<p class="ccx-sub">'+esc((s.season?.displayName||year||'Latest')+' season')+(now.length>1&&s.teamSlug?' · '+esc(s.teamSlug.replace(/-/g,' ')):'')+'</p>'+tiles(names.map((n,i)=>[n,s.stats?.[i]]))).join('');}})));
+  if(!ok)note(box,'ESPN has not published season stats for this player.');
  }
- function now_label(cats,year){const s=cats.flatMap(c=>c.statistics).find(s=>Number(s.season?.year)===year)?.season;return (s?.displayName||year||'Latest')+' season';}
- async function teamStats(c){
-  const j=await get(API+c.path+'/teams/'+c.tid+'/statistics');
-  const cats=j.results?.stats?.categories||j.splits?.categories||[];
-  const season=j.season?.displayName||j.requestedSeason?.displayName||j.season?.year||'';
-  const html=cats.map(k=>'<h5>'+esc(k.displayName||k.name)+'</h5><dl class="ccs-stats">'+(k.stats||[]).map(s=>'<div><dt>'+esc(s.displayName||s.name)+'</dt><dd>'+esc(s.displayValue??s.value??'—')+'</dd></div>').join('')+'</dl>').join('');
-  return html?(season?'<p class="ccs-season">'+esc(season)+' season</p>':'')+html:'<p>ESPN has not published team stats for this season.</p>';
+ const day=d=>d?new Date(d).toLocaleDateString('en-US',{timeZone:'America/Phoenix',weekday:'short',month:'short',day:'numeric'}):'';
+ const chip=r=>r?'<em class="ccx-res '+(r==='W'?'w':r==='L'?'l':'')+'">'+esc(r)+'</em>':'';
+ async function gameLog(path,pid,box){
+  const j=await get(WEB+'sports/'+path+'/athletes/'+pid+'/gamelog');
+  const names=j.displayNames||j.labels||j.names||[],seen=new Set(),games=[];
+  (j.seasonTypes||[]).forEach(t=>(t.categories||[]).forEach(c=>(c.events||[]).forEach(e=>{if(seen.has(e.eventId))return;seen.add(e.eventId);games.push({info:j.events?.[e.eventId]||{},stats:e.stats||[]});})));
+  games.sort((a,b)=>new Date(b.info.gameDate||0)-new Date(a.info.gameDate||0));
+  if(!games.length)return note(box,'ESPN has not published previous game stats for this player.');
+  box.innerHTML='<p class="ccx-sub">Tap a game to see the numbers</p>';
+  games.forEach((g,i)=>{const n=g.info,d=el('details','ccx-game','<summary>'+chip(n.gameResult)+'<span>'+esc([n.atVs,n.opponent?.displayName||n.opponent?.abbreviation||n.eventNote||n.name||'Game'].filter(Boolean).join(' '))+'<small>'+esc([day(n.gameDate),n.score].filter(Boolean).join(' · '))+'</small></span></summary>'+tiles(names.map((m,k)=>[m,g.stats[k]])));d.open=!i;box.appendChild(d);});
  }
- async function fill(box,job){box.innerHTML='<p>Loading season stats…</p>';try{box.innerHTML=await job();box.dataset.done='1';}catch(e){box.innerHTML='<p>Those stats could not be loaded from ESPN. Close and open to try again.</p>';}}
+ function playerView(c,a,box,back){
+  box.innerHTML='';
+  if(back){const b=el('button','ccx-back','← All players');b.type='button';b.onclick=back;box.appendChild(b);}
+  box.appendChild(el('div','ccx-hero',face(c.path,a.id)+'<div><strong>'+esc(a.name)+'</strong><small>'+esc(a.sub||'')+'</small></div>'));
+  const area=el('div');box.appendChild(area);
+  const tabs=el('div','ccx-seg'),season=el('div'),games=el('div');area.append(tabs,season,games);
+  [['Season',season,()=>seasonStats(c.path,a.id,season)],['Previous games',games,()=>gameLog(c.path,a.id,games)]].forEach(([n,p,job],i)=>{const b=el('button','',n);b.type='button';b.onclick=()=>{[...tabs.children].forEach(x=>x.setAttribute('aria-pressed',x===b));season.hidden=p!==season;games.hidden=p!==games;if(!p.dataset.done)load(p,job);};tabs.appendChild(b);if(!i)b.click();});
+ }
  async function roster(c,panel){
-  panel.innerHTML='<p>Loading roster…</p>';
-  let list;try{const j=await get(API+c.path+'/teams/'+c.tid+'/roster');list=(j.athletes||[]).flatMap(a=>a.items||[a]).filter(a=>a?.id);}catch(e){panel.innerHTML='<p>The roster could not be loaded from ESPN. Tap the tab again to retry.</p>';return;}
-  if(!list.length){panel.innerHTML='<p>ESPN has not published a roster for this team.</p>';return;}
-  panel.dataset.done='1';
-  panel.innerHTML='<button type="button" class="ccs-all">Load stats for all '+list.length+' players</button>'+list.map(a=>'<details data-id="'+esc(a.id)+'"><summary><span>'+esc(a.displayName||a.fullName)+'</span><small>'+esc([a.jersey?'#'+a.jersey:'',a.position?.abbreviation].filter(Boolean).join(' · '))+'</small></summary><div></div></details>').join('');
-  const items=[...panel.querySelectorAll('details')],load=d=>{const box=d.lastElementChild;if(box.dataset.done||box.dataset.busy)return Promise.resolve();box.dataset.busy='1';return fill(box,()=>playerStats(c.path,d.dataset.id)).finally(()=>delete box.dataset.busy);};
-  items.forEach(d=>d.addEventListener('toggle',()=>{if(d.open)load(d);}));
-  panel.querySelector('.ccs-all').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Loading every player…';const queue=items.slice();
-   await Promise.all(Array.from({length:4},async()=>{while(queue.length&&panel.isConnected&&dlg.open){const d=queue.shift();d.open=true;await load(d);}}));b.textContent='All players loaded';};
-  const me=items.find(d=>d.dataset.id===String(c.pid||''));if(me){me.open=true;me.scrollIntoView({block:'nearest'});}
+  const j=await get(API+c.path+'/teams/'+c.tid+'/roster');
+  const list=(j.athletes||[]).flatMap(a=>a.items||[a]).filter(a=>a?.id).map(a=>({id:a.id,name:a.displayName||a.fullName,sub:[a.jersey?'#'+a.jersey:'',a.position?.displayName||a.position?.abbreviation].filter(Boolean).join(' · ')}));
+  if(!list.length)return note(panel,'ESPN has not published a roster for this team.');
+  const index=el('div'),detail=el('div');panel.innerHTML='';panel.append(index,detail);
+  const find=el('input','ccx-find');find.type='search';find.placeholder='Find a player by name, number or position';find.setAttribute('aria-label','Find a player');
+  const grid=el('div','ccx-players');index.append(find,grid);
+  const show=a=>{index.hidden=true;detail.hidden=false;playerView(c,a,detail,()=>{detail.hidden=true;index.hidden=false;});body.scrollTop=0;};
+  list.forEach(a=>{const b=el('button','',face(c.path,a.id)+'<span>'+esc(a.name)+'<small>'+esc(a.sub)+'</small></span><u>›</u>');b.type='button';b.onclick=()=>show(a);grid.appendChild(b);});
+  find.oninput=()=>{const q=find.value.trim().toLowerCase();list.forEach((a,i)=>grid.children[i].hidden=!(a.name+' '+a.sub).toLowerCase().includes(q));};
+  const me=list.find(a=>String(a.id)===String(c.pid||''));if(me)show(me);
  }
- function addTabs(){
+ async function boxScore(c,event,box){
+  const j=await get(API+c.path+'/summary?event='+event.id);
+  const groups=[],teams=j.boxscore?.teams||[];
+  if(teams.length===2&&teams[0].statistics?.length)groups.push({name:'Team totals',draw:v=>{const other=new Map((teams[1].statistics||[]).map(s=>[s.name,s]));
+   v.innerHTML='<div class="ccx-vs ccx-head"><b>'+esc(teams[0].team?.abbreviation||'Away')+'</b><span></span><b>'+esc(teams[1].team?.abbreviation||'Home')+'</b></div>'+teams[0].statistics.map(s=>'<div class="ccx-vs"><b>'+esc(val(s.displayValue))+'</b><span>'+esc(s.label||s.displayName||s.name)+'</span><b>'+esc(val(other.get(s.name)?.displayValue))+'</b></div>').join('');}});
+  const card=(name,sub,pairs)=>'<div class="ccx-card"><strong>'+esc(name)+'</strong><small>'+esc(sub||'')+'</small>'+tiles(pairs)+'</div>';
+  (j.boxscore?.players||[]).forEach(t=>groups.push({name:(t.team?.abbreviation||t.team?.displayName||'Team')+' players',draw:v=>{v.innerHTML=(t.statistics||[]).map(s=>{const names=s.labels||s.descriptions||s.names||[];return (s.athletes||[]).length?'<h5>'+esc(s.text||s.name||'Players')+'</h5>'+s.athletes.map(a=>card(a.athlete?.displayName,a.didNotPlay?'Did not play':a.athlete?.position?.abbreviation,a.didNotPlay?[]:names.map((n,i)=>[n,a.stats?.[i]]))).join(''):'';}).join('')||'<p class="ccx-note">No player stats for this game.</p>';}}));
+  (j.rosters||[]).forEach(t=>{if((t.roster||[]).some(p=>p.stats?.length))groups.push({name:(t.team?.abbreviation||t.team?.displayName||'Team')+' players',draw:v=>{v.innerHTML=t.roster.filter(p=>p.stats?.length).map(p=>card(p.athlete?.displayName,p.position?.abbreviation,p.stats.map(s=>[s.displayName||s.abbreviation||s.name,s.displayValue??s.value]))).join('');}});});
+  if(!picker(box,groups))note(box,'ESPN has not published a box score for this game.');
+ }
+ function pastGames(c,events,panel){
+  const done=events.filter(e=>(e.competitions?.[0]?.status?.type||e.status?.type||{}).state==='post').sort((a,b)=>new Date(b.date)-new Date(a.date));
+  if(!done.length)return note(panel,'No completed games yet this season.');
+  const index=el('div'),detail=el('div');panel.innerHTML='';panel.append(index,detail);panel.dataset.done='1';
+  done.forEach(e=>{const two=e.competitions?.[0]?.competitors||[],us=two.find(t=>String(t.team?.id??t.id)===String(c.tid)),them=two.find(t=>t!==us);
+   const res=us&&them?(us.winner?'W':them.winner?'L':'T'):'';
+   const label=us&&them?(us.homeAway==='away'?'at ':'vs ')+(them.team?.displayName||them.team?.name||''):e.shortName||e.name;
+   const score=us&&them?val(us.score)+'–'+val(them.score):'';
+   const b=el('button','ccx-row',chip(res)+'<span>'+esc(label)+'<small>'+esc([day(e.date),score].filter(Boolean).join(' · '))+'</small></span><u>›</u>');b.type='button';
+   b.onclick=()=>{index.hidden=true;detail.hidden=false;detail.innerHTML='';const back=el('button','ccx-back','← All games');back.type='button';back.onclick=()=>{detail.hidden=true;index.hidden=false;};const box=el('div');detail.append(back,el('p','ccx-title',esc((e.name||label)+' · '+day(e.date))),box);load(box,()=>boxScore(c,e,box));body.scrollTop=0;};
+   index.appendChild(b);});
+ }
+ function addTabs(events){
   const c=ctx;if(!c||c.run!==run)return;
   const h=body.querySelector('h4');if(!h)return;
-  const solo=!c.tid,names=solo?['Schedule','Season stats']:['Schedule','Team stats','Player stats'];
-  const sched=document.createElement('div');while(h.nextSibling)sched.appendChild(h.nextSibling);
-  const bar=document.createElement('div');bar.className='ccs-tabs';bar.setAttribute('role','tablist');body.append(bar,sched);
-  const panels=[sched];
-  names.forEach((n,i)=>{if(i){const p=document.createElement('div');p.hidden=true;body.appendChild(p);panels.push(p);}
-   const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('role','tab');b.setAttribute('aria-selected',!i);bar.appendChild(b);
-   b.onclick=()=>{[...bar.children].forEach((x,k)=>{x.setAttribute('aria-selected',k===i);panels[k].hidden=k!==i;});const p=panels[i];
-    if(!i||p.dataset.done)return;
-    if(solo)fill(p,()=>playerStats(c.path,c.pid)).then(()=>{if(p.dataset.done!=='1')delete p.dataset.done;});
-    else if(i===1)fill(p,()=>teamStats(c));else roster(c,p);};});
+  const sched=el('div');while(h.nextSibling)sched.appendChild(h.nextSibling);
+  const bar=el('div','ccs-tabs');bar.setAttribute('role','tablist');body.append(bar,sched);
+  const solo=!c.tid,panels=[sched];
+  const list=solo?[['Schedule'],['Player stats',p=>{playerView(c,{id:c.pid,name:picked},p);p.dataset.done='1';}]]
+   :[['Schedule'],['Team stats',p=>load(p,()=>teamStats(c,p))],['Players',p=>load(p,()=>roster(c,p))],['Past games',p=>pastGames(c,events||[],p)]];
+  list.forEach(([n,open],i)=>{if(i){const p=el('div');p.hidden=true;body.appendChild(p);panels.push(p);}
+   const b=el('button','',n);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',!i);bar.appendChild(b);
+   b.onclick=()=>{[...bar.children].forEach((x,k)=>{x.setAttribute('aria-selected',k===i);panels[k].hidden=k!==i;});if(i&&!panels[i].dataset.done)open(panels[i]);};});
+  if(c.pid&&!solo)bar.children[2].click();
  }
  async function team(path,tid,name,extra,pid){const id=++run;ctx={run:id,path,tid,pid};picked=name;say('Loading '+name+'…');
   const urls=[...new Set([path,...(extra||[])])].flatMap(p=>{const base=API+p+'/teams/'+tid+'/schedule';return ['',...(p.startsWith('soccer/')?['?fixture=true']:['?seasontype=2','?seasontype=3'])].map(q=>base+q);});
@@ -24583,6 +24634,53 @@ html body #ccLiveScoreboard .cc-ls-heading>.cc-ls-controls>button .cc-ls-action-
 @media(max-width:760px){html body #ccLiveScoreboard .cc-ls-heading>.cc-ls-controls{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}}
 </style>
 <footer id="cc-legal"><a href="https://calvinandco.github.io/Central/privacy.html">Privacy Policy</a></footer><style>#cc-legal{display:block;clear:both;width:100%;text-align:center;padding:20px 16px calc(92px + env(safe-area-inset-bottom,0px));font:500 12px/1.4 system-ui,sans-serif}#cc-legal a,#cc-legal a:visited{color:rgb(103,132,127)!important;text-decoration:underline}body:has(section[id$="Tab"]:not(.hidden)) #cc-legal{display:none}</style>
+<style id="cc-stats-readable">
+#ccSched [hidden]{display:none!important}
+#ccSched .ccs-tabs{position:sticky;top:-14px;z-index:5;flex-wrap:nowrap}
+#ccSched .ccs-tabs button{min-height:46px;padding:6px 2px;font-size:.86rem}
+#ccSched .ccx-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+#ccSched .ccx-chips button,#ccSched .ccx-seg button{min-height:42px;padding:8px 16px;border:1px solid #4ce6ff55;border-radius:999px;background:transparent;color:#fff;font-size:.9rem;cursor:pointer}
+#ccSched .ccx-chips button[aria-pressed="true"],#ccSched .ccx-seg button[aria-pressed="true"]{background:#83f0ff;border-color:#83f0ff;color:#06111e;font-weight:700}
+#ccSched .ccx-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+#ccSched .ccx-sub,#ccSched .ccx-note{margin:6px 0 10px;color:#a9c6da;font-size:.9rem}
+#ccSched .ccx-title{font-weight:700;color:#fff;font-size:1.02rem}
+#ccSched .ccx-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:0 0 14px}
+#ccSched .ccx-tiles>div{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:12px 8px;border-radius:12px;background:#ffffff0d;text-align:center}
+#ccSched .ccx-tiles b{font-size:1.4rem;line-height:1.15;color:#fff;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#ccSched .ccx-tiles span{font-size:.75rem;line-height:1.3;color:#a9c6da}
+#ccSched .ccx-lines{margin:0;border-radius:14px;overflow:hidden;border:1px solid #ffffff17}
+#ccSched .ccx-lines>div{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:13px 16px}
+#ccSched .ccx-lines>div:nth-child(odd){background:#ffffff0b}
+#ccSched .ccx-lines dt{font-size:.95rem;color:#dcebf5}#ccSched .ccx-lines dd{margin:0;font-size:1.15rem;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+#ccSched .ccx-find{width:100%;box-sizing:border-box;min-height:48px;margin:0 0 12px;padding:10px 14px;font-size:16px}
+#ccSched .ccx-players{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+#ccSched .ccx-players button,#ccSched .ccx-row{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px;text-align:left;border:1px solid #4ce6ff33;border-radius:14px;background:#ffffff08;color:#fff;font-size:1rem;cursor:pointer}
+#ccSched .ccx-row{margin:0 0 8px}
+#ccSched .ccx-players span,#ccSched .ccx-row span,#ccSched .ccx-game summary span{flex:1;min-width:0;font-weight:650}
+#ccSched .ccx-players small,#ccSched .ccx-row small,#ccSched .ccx-game small,#ccSched .ccx-card small,#ccSched .ccx-hero small{display:block;margin-top:3px;font-weight:400;font-size:.8rem;color:#a9c6da}
+#ccSched u{text-decoration:none;color:#83f0ff;font-size:1.4rem}
+#ccSched .ccx-face{flex:0 0 46px;width:46px;height:46px;border-radius:50%;overflow:hidden;background:radial-gradient(circle,#2a5675,#102941)}
+#ccSched .ccx-face img{width:100%;height:100%;object-fit:cover}
+#ccSched .ccx-hero{display:flex;align-items:center;gap:16px;margin:4px 0 16px}#ccSched .ccx-hero strong{font:700 1.35rem Georgia,serif;color:#fff}
+#ccSched .ccx-hero .ccx-face{flex-basis:76px;width:76px;height:76px}
+#ccSched .ccx-back,#ccSched .ccx-retry{min-height:42px;margin:0 0 12px;padding:8px 16px;border-radius:999px;cursor:pointer}
+#ccSched .ccx-game{margin:0 0 8px;border:1px solid #4ce6ff33;border-radius:14px;background:#ffffff08}
+#ccSched .ccx-game summary{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;color:#fff}
+#ccSched .ccx-game .ccx-tiles{padding:0 10px;margin-bottom:10px}
+#ccSched .ccx-res{flex:0 0 32px;height:32px;display:grid;place-items:center;border-radius:8px;background:#ffffff1a;font-style:normal;font-weight:800;color:#fff}
+#ccSched .ccx-res.w{background:#48edaa;color:#052016}#ccSched .ccx-res.l{background:#ff7b7b;color:#2b0505}
+#ccSched .ccx-card{margin:0 0 10px;padding:12px 12px 0;border:1px solid #ffffff17;border-radius:14px;color:#fff}
+#ccSched .ccx-card .ccx-tiles{margin:10px 0 12px}
+#ccSched .ccx-vs{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:8px;align-items:center;padding:12px 8px;text-align:center;border-bottom:1px solid #ffffff14;color:#fff}
+#ccSched .ccx-vs span{font-size:.82rem;color:#a9c6da}#ccSched .ccx-vs b{font-size:1.1rem}#ccSched .ccx-head b{color:#83f0ff}
+</style>
+<style id="cc-actions-balanced">
+html body #ccLiveScoreboard .cc-ls-heading>.cc-ls-controls{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important}
+html body #ccLiveScoreboard .cc-ls-heading>.cc-ls-controls>button{height:68px!important;min-height:68px!important;gap:12px!important;border-radius:14px!important}
+html body #ccLiveScoreboard .cc-ls-heading>.cc-ls-controls>button .cc-ico,html body #ccLiveScoreboard .cc-ls-heading>.cc-ls-controls>button .cc-ico svg{width:36px!important;height:36px!important;flex:0 0 36px!important}
+html body #ccLiveScoreboard .cc-ls-heading>.cc-ls-controls>button .cc-ls-action-label{font-size:1rem!important}
+@media(max-width:760px){html body #ccLiveScoreboard .cc-ls-heading>.cc-ls-controls{grid-template-columns:repeat(2,minmax(0,1fr))!important}html body #ccLiveScoreboard .cc-ls-heading>.cc-ls-controls>button{height:64px!important;min-height:64px!important;gap:8px!important;padding:6px!important}html body #ccLiveScoreboard .cc-ls-heading>.cc-ls-controls>button .cc-ico,html body #ccLiveScoreboard .cc-ls-heading>.cc-ls-controls>button .cc-ico svg{width:30px!important;height:30px!important;flex-basis:30px!important}html body #ccLiveScoreboard .cc-ls-heading>.cc-ls-controls>button .cc-ls-action-label{font-size:.86rem!important}}
+</style>
 </body></html>
 
 <style id="ccmt-footer-exact-mobile-composition">
