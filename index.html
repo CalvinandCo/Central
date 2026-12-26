@@ -9700,7 +9700,9 @@ var sc=document.createElement('script');sc.async=true;sc.src='https://itunes.app
  const badge=()=>'<span class="ccs-logo" aria-hidden="true"></span>';
  const knownTeamCodes={
   'arizona cardinals':'ari','atlanta falcons':'atl','baltimore ravens':'bal','buffalo bills':'buf','carolina panthers':'car','chicago bears':'chi','cincinnati bengals':'cin','cleveland browns':'cle','dallas cowboys':'dal','denver broncos':'den','detroit lions':'det','green bay packers':'gb','houston texans':'hou','indianapolis colts':'ind','jacksonville jaguars':'jax','kansas city chiefs':'kc','las vegas raiders':'lv','los angeles chargers':'lac','los angeles rams':'lar','miami dolphins':'mia','minnesota vikings':'min','new england patriots':'ne','new orleans saints':'no','new york giants':'nyg','new york jets':'nyj','philadelphia eagles':'phi','pittsburgh steelers':'pit','san francisco 49ers':'sf','seattle seahawks':'sea','tampa bay buccaneers':'tb','tennessee titans':'ten','washington commanders':'wsh',
-  'arizona diamondbacks':'ari','athletics':'ath','atlanta braves':'atl','baltimore orioles':'bal','boston red sox':'bos','chicago cubs':'chc','chicago white sox':'chw','cincinnati reds':'cin','cleveland guardians':'cle','colorado rockies':'col','detroit tigers':'det','houston astros':'hou','kansas city royals':'kc','los angeles angels':'laa','los angeles dodgers':'lad','miami marlins':'mia','milwaukee brewers':'mil','minnesota twins':'min','new york mets':'nym','new york yankees':'nyy','philadelphia phillies':'phi','pittsburgh pirates':'pit','san diego padres':'sd','san francisco giants':'sf','seattle mariners':'sea','st louis cardinals':'stl','tampa bay rays':'tb','texas rangers':'tex','toronto blue jays':'tor','washington nationals':'wsh'
+  'arizona diamondbacks':'ari','athletics':'ath','atlanta braves':'atl','baltimore orioles':'bal','boston red sox':'bos','chicago cubs':'chc','chicago white sox':'chw','cincinnati reds':'cin','cleveland guardians':'cle','colorado rockies':'col','detroit tigers':'det','houston astros':'hou','kansas city royals':'kc','los angeles angels':'laa','los angeles dodgers':'lad','miami marlins':'mia','milwaukee brewers':'mil','minnesota twins':'min','new york mets':'nym','new york yankees':'nyy','philadelphia phillies':'phi','pittsburgh pirates':'pit','san diego padres':'sd','san francisco giants':'sf','seattle mariners':'sea','st louis cardinals':'stl','tampa bay rays':'tb','texas rangers':'tex','toronto blue jays':'tor','washington nationals':'wsh',
+  'anaheim ducks':'ana','boston bruins':'bos','buffalo sabres':'buf','calgary flames':'cgy','carolina hurricanes':'car','chicago blackhawks':'chi','colorado avalanche':'col','columbus blue jackets':'cbj','dallas stars':'dal','detroit red wings':'det','edmonton oilers':'edm','florida panthers':'fla','los angeles kings':'lak','minnesota wild':'min','montreal canadiens':'mtl','nashville predators':'nsh','new jersey devils':'njd','new york islanders':'nyi','new york rangers':'ny','ottawa senators':'ott','philadelphia flyers':'phi','pittsburgh penguins':'pit','san jose sharks':'sj','seattle kraken':'sea','st louis blues':'stl','tampa bay lightning':'tb','toronto maple leafs':'tor','utah mammoth':'uta','vancouver canucks':'van','vegas golden knights':'vgk','washington capitals':'wsh','winnipeg jets':'wpg',
+  'atlanta hawks':'atl','boston celtics':'bos','brooklyn nets':'bkn','charlotte hornets':'cha','chicago bulls':'chi','cleveland cavaliers':'cle','dallas mavericks':'dal','denver nuggets':'den','detroit pistons':'det','golden state warriors':'gs','houston rockets':'hou','indiana pacers':'ind','la clippers':'lac','los angeles clippers':'lac','los angeles lakers':'lal','memphis grizzlies':'mem','miami heat':'mia','milwaukee bucks':'mil','minnesota timberwolves':'min','new orleans pelicans':'no','new york knicks':'ny','oklahoma city thunder':'okc','orlando magic':'orl','philadelphia 76ers':'phi','phoenix suns':'phx','portland trail blazers':'por','sacramento kings':'sac','san antonio spurs':'sa','toronto raptors':'tor','utah jazz':'uta','washington wizards':'was'
  };
  async function artUrls(x){
   const urls=[];const add=u=>{if(typeof u==='string'&&/^https:\/\//i.test(u)&&!urls.includes(u))urls.push(u);};
@@ -9711,8 +9713,17 @@ var sc=document.createElement('script');sc.async=true;sc.src='https://itunes.app
    try{t=(await loadLeague(x.path)).find(t=>[t.name,...t.alias].some(n=>core(n)===known)||(x.alias||[]).some(n=>core(n)===core(t.name)))||null;}catch(e){}
    add(t?.logo);(t?.logos||[]).forEach(v=>add(v?.href||v?.url));
    const code=String(t?.abbreviation||t?.abbrev||knownTeamCodes[known]||'').toLowerCase().replace(/[^a-z0-9]/g,'');
-   const logoSport=({football:'nfl',basketball:'nba',baseball:'mlb',hockey:'nhl'})[sport]||league;if(code&&logoSport)add('https://a.espncdn.com/i/teamlogos/'+logoSport+'/500/'+code+'.png');
-   if(t?.id&&sport==='soccer')add('https://a.espncdn.com/i/teamlogos/soccer/500/'+t.id+'.png');
+   const logoSport=({football:'nfl',basketball:'nba',baseball:'mlb',hockey:'nhl'})[sport]||league;
+   if(code&&logoSport){
+    // Try ESPN's standard raster and vector team-mark endpoints; league directory logos remain first choice.
+    add('https://a.espncdn.com/i/teamlogos/'+logoSport+'/500/'+code+'.png');
+    add('https://a.espncdn.com/i/teamlogos/'+logoSport+'/500/'+code+'.svg');
+    add('https://a.espncdn.com/i/teamlogos/'+logoSport+'/primary/'+code+'.svg');
+   }
+   if(t?.id&&sport==='soccer'){
+    add('https://a.espncdn.com/i/teamlogos/soccer/500/'+t.id+'.png');
+    add('https://a.espncdn.com/i/teamlogos/soccer/500/'+t.id+'.svg');
+   }
    return urls;
   }
   const id=x.id||(await lookup(x.name)).find(y=>y.sport===sport&&core(y.displayName)===known)?.id;
@@ -19715,7 +19726,82 @@ table { max-width: 100%; }
   }
 }
 
-</style></head><body><main class="panel"><div class="brand">CALVIN &amp; CO.</div><div class="eyebrow">THE SEAT-SIDE DINING CONCIERGE</div><h1>Discover exceptional dining.</h1><p class="copy">Find highly rated five-star restaurants that deliver right to your location. Choose your country and enter the local postal code or area identifier.</p>
+</style>
+<style id="cc-sports-mobile-controls-cleanup">
+/* Mobile scoreboard controls: calm spacing, clear hierarchy, and consistent tap targets. */
+@media (max-width: 600px) {
+  #sportsArenaTab .cc-live-scoreboard .cc-ls-heading {
+    align-items: flex-start;
+    gap: 10px;
+    margin: 16px 0 18px;
+  }
+  #sportsArenaTab .cc-live-scoreboard .cc-ls-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    justify-content: stretch;
+    gap: 11px;
+    width: 100%;
+    margin: 18px 0 20px;
+  }
+  #sportsArenaTab .cc-live-scoreboard .cc-ls-controls > span {
+    grid-column: 1 / -1;
+    display: block;
+    width: 100%;
+    margin: 0 0 3px;
+    padding: 0 2px 10px;
+    border-bottom: 1px solid rgba(150, 190, 207, .14);
+    font-size: .72rem;
+    line-height: 1.45;
+    text-align: left;
+  }
+  #sportsArenaTab .cc-live-scoreboard .cc-ls-controls > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 56px;
+    margin: 0;
+    padding: 12px 10px;
+    border-radius: 13px;
+    font-size: clamp(.82rem, 3.5vw, .96rem);
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    box-shadow: 0 4px 14px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.045);
+    -webkit-tap-highlight-color: transparent;
+  }
+  #sportsArenaTab .cc-live-scoreboard .cc-ls-controls > #ccSchedOpen {
+    grid-column: 1 / -1;
+    min-height: 58px;
+    font-size: 1rem;
+    background: linear-gradient(135deg, #183747, #142b39);
+    border-color: rgba(123,186,217,.48);
+  }
+  #sportsArenaTab .cc-live-scoreboard .cc-ls-controls > #ccLsRefresh {
+    grid-column: 1 / -1;
+    min-height: 54px;
+    background: linear-gradient(135deg, #142f36, #172b35);
+    border-color: rgba(123,186,217,.34);
+  }
+  #sportsArenaTab .cc-live-scoreboard .cc-ls-controls > #ccLsAlertsOpen,
+  #sportsArenaTab .cc-live-scoreboard .cc-ls-controls > #ccLsNewsOpen {
+    min-height: 58px;
+  }
+  #sportsArenaTab .cc-live-scoreboard .cc-ls-controls > button:active {
+    transform: translateY(1px);
+    filter: brightness(1.12);
+  }
+}
+@media (min-width: 601px) and (max-width: 760px) {
+  #sportsArenaTab .cc-live-scoreboard .cc-ls-controls {
+    gap: 10px;
+  }
+}
+</style>
+</head><body><main class="panel"><div class="brand">CALVIN &amp; CO.</div><div class="eyebrow">THE SEAT-SIDE DINING CONCIERGE</div><h1>Discover exceptional dining.</h1><p class="copy">Find highly rated five-star restaurants that deliver right to your location. Choose your country and enter the local postal code or area identifier.</p>
   <form id="diningSearch"><div class="row"><div><label for="country">COUNTRY</label><select id="country" name="country"><option value="United States" data-label="ZIP Code" selected>United States</option><option value="United Kingdom" data-label="Postcode">United Kingdom</option><option value="Canada" data-label="Postal Code">Canada</option><option value="Australia" data-label="Postcode">Australia</option><option value="New Zealand" data-label="Postcode">New Zealand</option><option value="India" data-label="PIN Code">India</option><option value="Ireland" data-label="Eircode">Ireland</option><option value="South Africa" data-label="Postal Code">South Africa</option><option value="Singapore" data-label="Postal Code">Singapore</option><option value="United Arab Emirates" data-label="Area / Postal Code">United Arab Emirates</option><option value="Philippines" data-label="ZIP Code">Philippines</option><option value="Other" data-label="Postal Code / Area">Other country</option></select></div><div><label for="postalType">POSTAL IDENTIFIER</label><select id="postalType"><option>ZIP Code</option><option>Postcode</option><option>Postal Code</option><option>PIN Code</option><option>Eircode</option><option>Area / Postal Code</option><option>City / District</option></select></div></div>
   <label for="postal">YOUR LOCATION</label><input id="postal" name="postal" autocomplete="postal-code" placeholder="Enter ZIP Code" required maxlength="100"/>
   <button type="submit" id="diningEnjoyButton"><span class="enjoy-label">ENJOY!</span><span class="popcorn-burst" aria-hidden="true"><i>🍿</i><i>🍿</i><i>🍿</i><i>🍿</i><i>🍿</i><i>🍿</i><i>🍿</i></span></button></form><p class="hint">Your search opens in Google in this Calvin &amp; Co. pop-out window. No location is shared automatically.</p><div class="foot">CALVIN &amp; CO. · YOUR ENTIRE WORLD | ALL WITHIN REACH</div></main>
