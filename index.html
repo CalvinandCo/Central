@@ -23544,11 +23544,11 @@ table { max-width: 100%; }
 <script id="cc-tab-voice">
 (function(){
  const mic=document.getElementById('ccTabMic'),input=document.getElementById('ccTabSearch');
- if(!mic||!input)return;
+ if(!mic||!input||mic.dataset.ccVoiceBound==='1')return;
+ mic.dataset.ccVoiceBound='1';
  const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
  const mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||'')||
   (navigator.maxTouchPoints>1&&/Macintosh/i.test(navigator.userAgent||''));
- // Spoken names for all 33 homepage destinations, including common phone transcription variants.
  const NAMES={
   landing:'home|home page|homepage|main page|start page|landing page',
   newsCoverage:'24 7 news coverage|24 7 news|24 7|24 hour news|news coverage|live news',
@@ -23605,88 +23605,298 @@ table { max-width: 100%; }
    for(const q of forms)for(const p of names){const n=score(q,p);if(n>=60&&(!best||n>best.n))best={...t,n};}}
   return best;
  }
+
  const say=t=>{
   let h=document.querySelector('.cc-tab-finder-hint,.cc-tab-search-hint');
   if(!h){h=document.createElement('div');h.className='cc-tab-search-hint';mic.insertAdjacentElement('afterend',h);}
   h.textContent=t;h.setAttribute('aria-live','polite');
   h.style.cssText='display:block!important;visibility:visible!important;opacity:1!important;margin:8px 4px 0;text-align:center;color:#ecd49b;font-size:13px;line-height:1.45';
-  clearTimeout(h._voiceTimer);h._voiceTimer=setTimeout(()=>h.removeAttribute('style'),9000);
  };
- let rec=null,timer=null,interimTimer=null;
- const reset=()=>{clearTimeout(timer);clearTimeout(interimTimer);rec=null;mic.setAttribute('aria-pressed','false');};
- function keyboardFallback(reason){
-  reset();
-  say(reason||'If voice listening is unavailable, tap the microphone on your phone keyboard and say the tab name.');
-  try{input.focus({preventScroll:true});}catch(e){input.focus();}
+ let active=null,sessionNo=0;
+ function setIdle(){mic.setAttribute('aria-pressed','false');mic.removeAttribute('data-listening');}
+ function complete(session,forcedMessage){
+  if(!session||session.finished)return;
+  session.finished=true;
+  clearTimeout(session.watchdog);clearTimeout(session.hardStop);
+  if(active===session)active=null;
+  setIdle();
+  const heard=[...new Set(session.finalTexts.concat(session.interimTexts).map(x=>String(x||'').trim()).filter(Boolean))];
+  const best=heard.map(match).filter(Boolean).sort((a,b)=>b.n-a.n)[0];
+  if(best){
+   say('Opening '+best.label+'…');
+   input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));
+   input.blur();
+   try{best.b.click();}catch(e){say('I heard '+best.label+'. Please tap the matching navigation tab.');}
+   return;
+  }
+  if(heard.length){
+   const transcript=heard.sort((a,b)=>b.length-a.length)[0];
+   input.value=strip(transcript)||transcript;
+   input.dispatchEvent(new Event('input',{bubbles:true}));
+   input.dispatchEvent(new Event('change',{bubbles:true}));
+   say('I heard “'+transcript+'”. Choose the matching destination, or tap the mic to try another request.');
+   return;
+  }
+  say(forcedMessage||session.errorMessage||'I didn’t receive a voice result. Tap the microphone and try again.');
  }
- mic.addEventListener('click',()=>{
-  if(rec){const r=rec;reset();try{r.abort();}catch(e){}say('Voice search stopped.');return;}
-  if(!Rec){keyboardFallback('This browser does not support direct voice listening. Tap the microphone on your phone keyboard and say a tab name.');return;}
+ function stopSession(session,reason){
+  if(!session||session.finished)return;
+  if(reason)session.errorMessage=reason;
+  try{session.recognition.stop();}catch(e){}
+  // Some mobile speech engines fail to dispatch onend after stop/error; recover the button regardless.
+  session.watchdog=setTimeout(()=>complete(session,reason),1800);
+ }
+ function startSession(){
+  if(!Rec){
+   say('This browser does not support direct voice listening. Use the microphone on your phone keyboard, or try a supported browser.');
+   try{input.focus({preventScroll:true});}catch(e){input.focus();}
+   return;
+  }
+  const session={id:++sessionNo,recognition:null,finished:false,finalTexts:[],interimTexts:[],errorMessage:'',watchdog:null,hardStop:null};
   let r;
-  try{r=new Rec();}catch(e){keyboardFallback();return;}
-  let heard=[],done=false,failed=false,finalSeen=false;
-  const finish=()=>{
-   if(done||rec!==r)return;done=true;clearTimeout(timer);clearTimeout(interimTimer);
-   const best=heard.map(match).filter(Boolean).sort((a,b)=>b.n-a.n)[0];
-   if(best){
-    reset();try{r.stop();}catch(e){}
-    say('Opening '+best.label+'…');input.value='';input.blur();best.b.click();return;
-   }
-   if(heard.length){
-    reset();try{r.stop();}catch(e){}
-    const transcript=heard.sort((a,b)=>b.length-a.length)[0];
-    input.value=strip(transcript)||transcript;
-    input.dispatchEvent(new Event('input',{bubbles:true}));
-    input.dispatchEvent(new Event('change',{bubbles:true}));
-    say('I heard “'+transcript+'”. Choose the matching destination below, or try saying its name again.');
-    return;
-   }
-   if(failed){keyboardFallback('Your phone did not provide a speech transcript. Tap the microphone on your phone keyboard and say the destination name.');return;}
-   keyboardFallback('I didn’t receive a voice result. Tap your phone keyboard’s microphone and say the destination name.');
-  };
+  try{r=new Rec();}catch(e){say('The microphone could not start. Check browser microphone permission and try again.');return;}
+  session.recognition=r;active=session;
   r.lang=/^en/i.test(navigator.language||'')?navigator.language:'en-US';
-  r.interimResults=true;r.continuous=false;r.maxAlternatives=5;
+  r.interimResults=true;
+  r.continuous=false; // One spoken command per tap; each tap creates a fresh, independent recognition session.
+  r.maxAlternatives=5;
   r.onresult=e=>{
-   if(rec!==r)return;
-   const list=Array.from(e.results),top=list.map(x=>x[0]?.transcript||'').join(' ').trim(),alts=[top];
-   for(const res of list)for(let j=1;j<res.length;j++)alts.push(res[j].transcript.trim());
-   heard=[...new Set([...heard,...alts])].filter(Boolean);
-   finalSeen=list.some(x=>x.isFinal);
-   if(!heard.length)return;
-   say('I heard: “'+top+'”');
-   clearTimeout(interimTimer);
-   // Mobile speech services often pause between interim and final transcripts.
-   if(finalSeen)interimTimer=setTimeout(finish,mobile?900:350);
-   else interimTimer=setTimeout(finish,mobile?3200:1800);
+   if(active!==session||session.finished)return;
+   const all=Array.from(e.results);
+   for(const result of all){
+    const alternatives=Array.from(result).map(a=>(a?.transcript||'').trim()).filter(Boolean);
+    if(result.isFinal)session.finalTexts.push(...alternatives);
+    else session.interimTexts.push(...alternatives);
+   }
+   const preview=all.map(x=>x[0]?.transcript||'').join(' ').trim();
+   if(preview)say('I heard: “'+preview+'”');
   };
   r.onerror=e=>{
-   if(rec!==r||e.error==='aborted')return;
-   failed=true;
-   const m={
+   if(active!==session||session.finished||e.error==='aborted')return;
+   const messages={
     'not-allowed':'Microphone access is blocked. Allow microphone access for this site in your browser settings.',
-    'service-not-allowed':'Your phone’s speech service is unavailable. Try enabling voice input or using your keyboard microphone.',
-    'audio-capture':'The microphone is unavailable. Close other apps that may be using it, then try again.',
-    'no-speech':'No speech transcript arrived. Try again, or use the microphone on your phone keyboard.',
-    'network':'The speech service could not connect. Check your connection or use your keyboard microphone.',
-    'language-not-supported':'This browser does not support the selected speech language. Try your phone keyboard microphone.',
-    'bad-grammar':'The speech service could not process that request. Try your keyboard microphone.'
+    'service-not-allowed':'Your phone’s speech service is unavailable. Check browser microphone and speech permissions.',
+    'audio-capture':'The microphone is busy or unavailable. Close other apps using it, then try again.',
+    'no-speech':'No speech was detected. Tap the microphone and speak after the listening message.',
+    'network':'The speech service could not connect. Check your connection and try again.',
+    'language-not-supported':'The speech language is unavailable. Check your phone language settings.',
+    'bad-grammar':'The speech service could not process that request. Please try again.'
    };
-   say(m[e.error]||'Voice recognition did not return a result. Try your phone keyboard microphone.');
-   if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'||e.error==='language-not-supported'){
-    setTimeout(()=>{if(rec===r&&!heard.length)keyboardFallback(m[e.error]);},250);
-   }
+   session.errorMessage=messages[e.error]||'Voice recognition stopped unexpectedly. Tap the microphone to try again.';
+   stopSession(session,session.errorMessage);
   };
-  r.onnomatch=()=>{if(rec===r&&!heard.length){failed=true;say('I couldn’t identify those words. Try again or use your phone keyboard microphone.');}};
-  r.onend=()=>{if(rec===r)finish();};
+  r.onnomatch=()=>{if(active===session&&!session.finished)session.errorMessage='I couldn’t identify those words. Try saying the destination name clearly.';};
+  r.onend=()=>{if(active===session&&!session.finished)complete(session);};
+  mic.setAttribute('aria-pressed','true');mic.setAttribute('data-listening','true');
+  say('Listening… say a destination, such as “Sports Center” or “Weather”.');
   try{
-   rec=r;mic.setAttribute('aria-pressed','true');
-   say('Listening… say a tab name, like “Weather” or “Sports Center”.');
    r.start();
-   // Mobile browsers need more time to return a final transcript.
-   timer=setTimeout(()=>{if(rec===r)finish();},mobile?18000:12000);
-  }catch(e){keyboardFallback('The microphone could not start. Check site microphone permission, or use your phone keyboard microphone.');}
+  }catch(e){
+   if(active===session)active=null;
+   setIdle();
+   say('The microphone could not start. Wait a moment and tap again. If this continues, check microphone permission.');
+   return;
+  }
+  // Safety timeout: stop listening cleanly, then release the control even if the browser omits onend.
+  session.hardStop=setTimeout(()=>stopSession(session,'Listening timed out. Tap the microphone to make another request.'),mobile?25000:18000);
+ }
+ mic.addEventListener('click',e=>{
+  e.preventDefault();
+  if(active){
+   if(!active.finished)stopSession(active,'Voice request stopped. Tap the microphone when you are ready to speak again.');
+   return;
+  }
+  startSession();
+ });
+ window.addEventListener('pagehide',()=>{
+  if(active){try{active.recognition.abort();}catch(e){}active=null;setIdle();}
  });
  window.ccMatchTab=t=>match(t)?.id||null;
+})();
+</script>
+
+<style id="cc-sports-section-transitions">
+/* Four clear Sports Center chapters, using the existing navy/cyan palette. */
+#sportsArenaTab .sa-section-break{
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  align-items:center;
+  gap:15px;
+  width:100%;
+  margin:clamp(30px,4vw,52px) 0 18px;
+  padding:15px 18px;
+  border:1px solid rgba(114,220,245,.19);
+  border-left:3px solid #65d9ee;
+  border-radius:13px;
+  background:
+    linear-gradient(105deg,rgba(55,142,170,.14),rgba(9,25,39,.55) 55%,rgba(13,31,47,.2));
+  box-shadow:0 10px 26px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.035);
+  position:relative;
+  overflow:hidden;
+}
+#sportsArenaTab .sa-section-break::after{
+  content:"";
+  position:absolute;
+  right:0;top:0;bottom:0;width:24%;
+  background:linear-gradient(90deg,transparent,rgba(95,210,236,.045));
+  pointer-events:none;
+}
+#sportsArenaTab .sa-section-break .sa-section-index{
+  display:grid;
+  place-items:center;
+  width:42px;height:42px;
+  border:1px solid rgba(112,220,244,.32);
+  border-radius:11px;
+  background:rgba(44,112,139,.2);
+  color:#8beaff;
+  font:800 .75rem/1 system-ui,sans-serif;
+  letter-spacing:.08em;
+}
+#sportsArenaTab .sa-section-break .sa-section-copy{min-width:0}
+#sportsArenaTab .sa-section-break small{
+  display:block;
+  margin:0 0 4px;
+  color:#7dc8df;
+  font:800 .59rem/1.3 system-ui,sans-serif;
+  letter-spacing:.2em;
+}
+#sportsArenaTab .sa-section-break strong{
+  display:block;
+  color:#eaf6fb;
+  font:600 clamp(1rem,1.7vw,1.28rem)/1.25 Georgia,serif;
+  letter-spacing:.01em;
+}
+#sportsArenaTab .sa-section-break p{
+  margin:4px 0 0;
+  color:#9db5c2;
+  font:400 .73rem/1.45 system-ui,sans-serif;
+}
+#sportsArenaTab .sa-section-break + section,
+#sportsArenaTab .sa-section-break + .sa-video-hub,
+#sportsArenaTab .sa-section-break + .sa-ticket-search{
+  scroll-margin-top:18px;
+}
+@media(max-width:600px){
+  #sportsArenaTab .sa-section-break{
+    gap:11px;
+    margin:27px 0 14px;
+    padding:12px 13px;
+    border-radius:11px;
+  }
+  #sportsArenaTab .sa-section-break .sa-section-index{
+    width:36px;height:36px;border-radius:9px;font-size:.68rem;
+  }
+  #sportsArenaTab .sa-section-break small{font-size:.55rem;letter-spacing:.16em}
+  #sportsArenaTab .sa-section-break strong{font-size:1.02rem}
+  #sportsArenaTab .sa-section-break p{font-size:.68rem;line-height:1.4}
+}
+</style>
+
+
+<style id="cc-sports-section-transitions">
+/* Permanent, responsive chapter headers for the four Sports Center departments. */
+#sportsArenaTab .sa-section-break{
+  box-sizing:border-box;
+  display:grid;
+  grid-template-columns:42px minmax(0,1fr);
+  align-items:center;
+  gap:15px;
+  width:100%;
+  margin:clamp(26px,3.2vw,42px) 0 15px;
+  padding:15px 18px;
+  border:1px solid rgba(114,220,245,.22);
+  border-left:3px solid #65d9ee;
+  border-radius:13px;
+  background:linear-gradient(105deg,rgba(55,142,170,.15),rgba(9,25,39,.62) 58%,rgba(13,31,47,.3));
+  box-shadow:0 10px 26px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.04);
+  position:relative;
+  overflow:hidden;
+  clear:both;
+}
+#sportsArenaTab .sa-section-break::after{
+  content:"";position:absolute;right:0;top:0;bottom:0;width:22%;
+  background:linear-gradient(90deg,transparent,rgba(95,210,236,.055));pointer-events:none;
+}
+#sportsArenaTab .sa-section-break .sa-section-index{
+  display:grid;place-items:center;width:42px;height:42px;
+  border:1px solid rgba(112,220,244,.34);border-radius:11px;
+  background:rgba(44,112,139,.22);color:#8beaff;
+  font:800 .75rem/1 system-ui,sans-serif;letter-spacing:.08em;
+}
+#sportsArenaTab .sa-section-break .sa-section-copy{display:block;min-width:0}
+#sportsArenaTab .sa-section-break small{
+  display:block;margin:0 0 4px;color:#7dc8df;
+  font:800 .59rem/1.35 system-ui,sans-serif;letter-spacing:.2em;
+}
+#sportsArenaTab .sa-section-break strong{
+  display:block;color:#eaf6fb;
+  font:600 clamp(1rem,1.7vw,1.28rem)/1.25 Georgia,serif;letter-spacing:.01em;
+}
+#sportsArenaTab .sa-section-break p{
+  margin:4px 0 0;color:#a8bfcb;font:400 .73rem/1.45 system-ui,sans-serif;
+}
+@media(max-width:700px){
+  #sportsArenaTab .sa-section-break{
+    grid-template-columns:36px minmax(0,1fr);
+    gap:11px;margin:25px 0 13px;padding:12px 13px;border-radius:11px;
+  }
+  #sportsArenaTab .sa-section-break .sa-section-index{
+    width:36px;height:36px;border-radius:9px;font-size:.68rem;
+  }
+  #sportsArenaTab .sa-section-break small{font-size:.55rem;letter-spacing:.15em}
+  #sportsArenaTab .sa-section-break strong{font-size:1.02rem;line-height:1.25}
+  #sportsArenaTab .sa-section-break p{font-size:.68rem;line-height:1.4}
+}
+</style>
+
+<script id="cc-sports-section-transitions">
+(function(){
+ function install(){
+  const root=document.getElementById('sportsArenaTab');
+  if(!root||root.dataset.ccChaptersBuilt==='1')return;
+  const tv=root.querySelector('#ccLocalTvGuide');
+  const scoreboard=root.querySelector('#ccLiveScoreboard');
+  const ppv=root.querySelector('#ccPpvHub');
+  const videos=root.querySelector('.sa-video-hub');
+  if(!tv||!scoreboard||!ppv||!videos)return;
+
+  // The current source nests the TV guide inside the scoreboard section.
+  // Lift the existing TV guide out before the scoreboard, preserving its handlers and contents.
+  if(scoreboard.contains(tv)){
+   scoreboard.parentNode.insertBefore(tv,scoreboard);
+  }else if(tv.compareDocumentPosition(scoreboard)&Node.DOCUMENT_POSITION_FOLLOWING){
+   // Already in the intended order.
+  }else if(tv.parentNode===scoreboard.parentNode){
+   scoreboard.parentNode.insertBefore(tv,scoreboard);
+  }
+
+  const chapters=[
+   {node:tv,n:'01',eyebrow:'FIND YOUR BROADCAST',title:'Local TV & Streaming Guide',detail:'Where to watch games and live coverage.'},
+   {node:scoreboard,n:'02',eyebrow:'FOLLOW EVERY GAME',title:'Live Scoreboard',detail:'Live scores, game status, upcoming matchups and results.'},
+   {node:ppv,n:'03',eyebrow:'PREMIUM LIVE EVENTS',title:'Pay-Per-View Event Desk',detail:'Major fight cards, premium events and official viewing options.'},
+   {node:videos,n:'04',eyebrow:'WATCH THE ACTION',title:'Highlights & Latest Videos',detail:'Official highlights, replays and the latest league video coverage.'}
+  ];
+  chapters.forEach(c=>{
+   if(c.node.previousElementSibling?.classList.contains('sa-section-break'))return;
+   const h=document.createElement('div');
+   h.className='sa-section-break';
+   h.setAttribute('role','heading');
+   h.setAttribute('aria-level','2');
+   const num=document.createElement('span');num.className='sa-section-index';num.textContent=c.n;
+   const copy=document.createElement('span');copy.className='sa-section-copy';
+   const eyebrow=document.createElement('small');eyebrow.textContent=c.eyebrow;
+   const title=document.createElement('strong');title.textContent=c.title;
+   const detail=document.createElement('p');detail.textContent=c.detail;
+   copy.append(eyebrow,title,detail);h.append(num,copy);
+   c.node.parentNode.insertBefore(h,c.node);
+  });
+  root.dataset.ccChaptersBuilt='1';
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});
+ else install();
+ // Some page sections are populated by deferred scripts; retry safely without duplicating headers.
+ setTimeout(install,300);
+ setTimeout(install,1200);
 })();
 </script>
 </body></html>
