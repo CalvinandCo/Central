@@ -9637,37 +9637,37 @@ var sc=document.createElement('script');sc.async=true;sc.src='https://itunes.app
 <button aria-controls="ccLsStatDialog" aria-haspopup="dialog" class="cc-ls-stat" data-stat="tomorrow" type="button"><strong id="ccLsTomorrowCount">—</strong><span>GAMES TOMORROW</span></button>
 </div>
 <dialog id="ccSched" aria-labelledby="ccSchedTitle"><style>
-#ccSched{width:min(880px,94vw);height:min(86vh,820px);padding:0;border:1px solid #4ce6ff66;border-radius:22px;background:linear-gradient(160deg,#10283f,#06101c 60%);color:#eaf6ff;box-shadow:0 30px 90px #000d,0 0 40px #4ce6ff22}
+#ccSched{width:min(880px,94vw);height:min(86vh,820px);padding:0;overflow:visible;border:1px solid #4ce6ff66;border-radius:22px;background:linear-gradient(160deg,#10283f,#06101c 60%);color:#eaf6ff;box-shadow:0 30px 90px #000d,0 0 40px #4ce6ff22}
 #ccSched[open]{display:flex;flex-direction:column}#ccSched::backdrop{background:#020812d9;backdrop-filter:blur(7px)}
-#ccSched header{display:block!important;position:static!important;margin:0!important;background:transparent!important;padding:20px 22px 14px!important;border-bottom:1px solid #4ce6ff26}#ccSched h3{margin:0 44px 12px 0;font:700 1.7rem Georgia,serif}#ccSched h3 em{color:#72edff}
+#ccSched header{display:block!important;position:relative!important;z-index:500!important;overflow:visible!important;margin:0!important;background:transparent!important;padding:20px 22px 14px!important;border-bottom:1px solid #4ce6ff26}#ccSched h3{margin:0 44px 12px 0;font:700 1.7rem Georgia,serif}#ccSched h3 em{color:#72edff}
 #ccSched .x{position:absolute;right:16px;top:16px}#ccSched button,#ccSched input,#ccSched select{font:inherit;color:#eaf6ff;background:#0b1c2e;border:1px solid #4ce6ff55;border-radius:11px;padding:10px 13px}#ccSched button{cursor:pointer}#ccSched button:hover{border-color:#72edff}
-#ccSched form{display:flex;flex-wrap:wrap;gap:8px}#ccSched input{flex:1 1 200px;min-width:0}
+#ccSched form{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:501}#ccSched form select{flex:1 0 100%;min-width:0}#ccSched form input{flex:1 1 200px;min-width:0}#ccSched form>button{flex:0 0 auto}
 #ccSchedBody{overflow:auto;padding:14px 22px 22px;flex:1}
 .ccs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:9px}.ccs-grid button{display:flex;align-items:center;gap:10px;text-align:left}.ccs-grid img{width:30px;height:30px;object-fit:contain}.ccs-grid small{display:block;color:#8fb3cc}
 .ccs-row{display:grid;grid-template-columns:150px 1fr auto;gap:12px;align-items:center;padding:12px 14px;margin-bottom:8px;border:1px solid #4ce6ff26;border-radius:13px;background:#4ce6ff08}.ccs-row small{color:#8fb3cc;display:block}.ccs-row a{color:#72edff}.ccs-w{color:#48edaa;text-shadow:0 0 8px #48edaa}.ccs-l{color:#ff6b6b}
-@media(max-width:600px){#ccSched{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}.ccs-row{grid-template-columns:1fr auto}.ccs-row>:first-child{grid-column:1/-1}}
+@media(max-width:600px){#ccSched{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;overflow:visible}.ccs-row{grid-template-columns:1fr auto}.ccs-row>:first-child{grid-column:1/-1}}
 #ccSched form{position:relative}
-#ccSchedSuggest{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:9;max-height:min(360px,48dvh);overflow:auto;padding:6px;background:#081625;border:1px solid #72edff88;border-radius:14px;box-shadow:0 20px 50px #000d}
+#ccSchedSuggest{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:99999;max-height:min(52dvh,480px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:6px;background:#081625;border:1px solid #72edff88;border-radius:14px;box-shadow:0 20px 50px #000d}
 #ccSchedSuggest[hidden]{display:none}#ccSchedSuggest p{margin:10px}
 #ccSched #ccSchedSuggest button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border-color:transparent;background:transparent}
 #ccSched #ccSchedSuggest button:hover,#ccSched #ccSchedSuggest button[aria-selected="true"]{background:#4ce6ff1f;border-color:#72edff66}
-#ccSchedSuggest img,#ccSchedSuggest i{width:30px;height:30px;object-fit:contain;flex:0 0 30px}#ccSchedSuggest small{display:block;color:#8fb3cc}
+#ccSchedSuggest img,#ccSchedSuggest i{width:34px;height:34px;object-fit:contain;flex:0 0 34px}#ccSchedSuggest small{display:block;color:#8fb3cc}#ccSched #ccSchedBody{position:relative;z-index:1;min-height:0}
+@media(max-width:600px){#ccSched header{padding:18px 16px 14px!important}#ccSched form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}#ccSched form select{grid-column:1/-1;width:100%}#ccSched form input{width:100%;min-width:0;font-size:16px}#ccSched form>button{min-width:86px}#ccSchedSuggest{max-height:min(54dvh,520px);left:0;right:0;border-radius:0 0 14px 14px}#ccSched #ccSchedSuggest button{min-height:58px;padding:10px 12px;white-space:normal}#ccSched #ccSchedSuggest button span{min-width:0;overflow-wrap:anywhere}}
 </style><header><button type="button" class="x" aria-label="Close schedules">✕</button><h3 id="ccSchedTitle">Season <em>Schedules.</em></h3>
-<form><select aria-label="League"></select><input type="search" placeholder="Search any team or player" aria-label="Search any team or player"><button>Search</button></form></header><div id="ccSchedBody" aria-live="polite"></div></dialog>
+<form role="search"><select aria-label="Browse a league"></select><input type="search" placeholder="Search worldwide teams or athletes — try “Ravens”, “Real Madrid”, “Lakers” or a misspelling…" aria-label="Search all major league teams and athletes" autocomplete="off" aria-autocomplete="list"><button type="submit">Search</button></form></header><div id="ccSchedBody" aria-live="polite"></div></dialog>
 <script id="cc-sched-script">
 (function(){
  const dlg=document.getElementById('ccSched'),body=document.getElementById('ccSchedBody'),sel=dlg.querySelector('select'),input=dlg.querySelector('input');
- const L=[['football/nfl','NFL'],['football/college-football','College Football'],['basketball/nba','NBA'],['basketball/wnba','WNBA'],['basketball/mens-college-basketball','Men’s College Basketball'],['basketball/womens-college-basketball','Women’s College Basketball'],['baseball/mlb','MLB'],['baseball/college-baseball','College Baseball'],['hockey/nhl','NHL'],['soccer/usa.1','MLS'],['soccer/usa.nwsl','NWSL'],['soccer/eng.1','Premier League'],['soccer/esp.1','LaLiga'],['soccer/ita.1','Serie A'],['soccer/ger.1','Bundesliga'],['soccer/fra.1','Ligue 1'],['soccer/mex.1','Liga MX'],['soccer/uefa.champions','Champions League'],['tennis/atp','ATP Tennis'],['tennis/wta','WTA Tennis'],['golf/pga','PGA Tour'],['golf/lpga','LPGA'],['racing/f1','Formula 1'],['racing/nascar-premier','NASCAR'],['racing/irl','IndyCar'],['mma/ufc','UFC']];
+ const L=[['football/nfl','NFL'],['football/college-football','College Football'],['basketball/nba','NBA'],['basketball/wnba','WNBA'],['basketball/mens-college-basketball','Men’s College Basketball'],['basketball/womens-college-basketball','Women’s College Basketball'],['baseball/mlb','MLB'],['baseball/college-baseball','College Baseball'],['hockey/nhl','NHL'],['soccer/usa.1','MLS'],['soccer/usa.nwsl','NWSL'],['soccer/eng.1','Premier League'],['soccer/esp.1','LaLiga'],['soccer/ita.1','Serie A'],['soccer/ger.1','Bundesliga'],['soccer/fra.1','Ligue 1'],['soccer/mex.1','Liga MX'],['soccer/uefa.champions','Champions League'],['soccer/uefa.europa','Europa League'],['soccer/eng.2','EFL Championship'],['soccer/por.1','Portugal Primeira Liga'],['soccer/ned.1','Eredivisie'],['soccer/sco.1','Scottish Premiership'],['soccer/tur.1','Turkish Süper Lig'],['soccer/bra.1','Brazil Série A'],['soccer/arg.1','Argentina Primera'],['soccer/ksa.1','Saudi Pro League'],['soccer/fifa.world','World Cup National Teams'],['football/cfl','CFL'],['tennis/atp','ATP Tennis'],['tennis/wta','WTA Tennis'],['golf/pga','PGA Tour'],['golf/lpga','LPGA'],['racing/f1','Formula 1'],['racing/nascar-premier','NASCAR'],['racing/irl','IndyCar'],['mma/ufc','UFC']];
  const SOLO=/^(tennis|golf|racing|mma)\//,API='https://site.api.espn.com/apis/site/v2/sports/',WEB='https://site.web.api.espn.com/apis/common/v3/';
- L.forEach(([v,n])=>sel.add(new Option(n,v)));
+ sel.add(new Option('All Major Leagues · Global Search','*'));L.forEach(([v,n])=>sel.add(new Option(n,v)));sel.value='*';
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
- const get=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json();};
+ const get=async u=>{const r=await fetch(u,window.AbortSignal&&AbortSignal.timeout?{signal:AbortSignal.timeout(9000)}:undefined);if(!r.ok)throw new Error(r.status);return r.json();};
  let run=0;const say=t=>body.innerHTML='<p>'+esc(t)+'</p>';
  const fail=()=>say('That schedule could not be loaded from ESPN. Check your connection and try again.');
- function grid(items){body.innerHTML='<div class="ccs-grid"></div>';items.forEach(x=>{const b=document.createElement('button');b.type='button';b.innerHTML=(x.logo?'<img src="'+esc(x.logo)+'" alt="">':'')+'<span>'+esc(x.name)+'<small>'+esc(x.sub||'')+'</small></span>';b.onclick=x.go;body.firstChild.appendChild(b);});}
- async function league(path){const id=++run;say('Loading…');if(SOLO.test(path))return tour(path,id);
-  try{const j=await get(API+path+'/teams?limit=1000');if(id!==run)return;
-   grid(j.sports[0].leagues[0].teams.map(({team:t})=>({name:t.displayName,logo:t.logos?.[0]?.href,go:()=>team(path,t.id,t.displayName)})));}catch(e){if(id===run)fail();}}
+ function grid(items){body.innerHTML='<div class="ccs-grid"></div>';items.forEach(x=>{const b=document.createElement('button');b.type='button';b.innerHTML=(x.logo?'<img src="'+esc(x.logo)+'" alt="">':'')+'<span>'+esc(x.name)+'<small>'+esc(x.sub||'')+'</small></span>';b.onclick=()=>{run++;x.go();};body.firstChild.appendChild(b);});}
+ async function league(path){const id=++run;if(path==='*'){grid(DIR.filter(x=>x.kind==='team'&&/^(football\/nfl|basketball\/nba|baseball\/mlb|hockey\/nhl)$/.test(x.path)).map(toItem));body.insertAdjacentHTML('afterbegin','<p>Popular teams. Type any team or athlete above, or pick a league.</p>');return;}if(SOLO.test(path))return tour(path,id);
+  say('Loading teams…');const items=await teamIndex(path);if(id!==run)return;items.length?grid(items):fail();}
  function rows(events,title,note){
   events.sort((a,b)=>new Date(a.date)-new Date(b.date));
   body.innerHTML='<h4>'+esc(title)+'</h4>'+(note?'<p>'+esc(note)+'</p>':'')+(events.length?'':'<p>ESPN has not published games for this season yet.</p>')+events.map(e=>{
@@ -9678,9 +9678,9 @@ var sc=document.createElement('script');sc.async=true;sc.src='https://itunes.app
    return '<div class="ccs-row"><span>'+esc(when)+'<small>Phoenix time</small></span><span>'+esc(e.name||e.shortName)+'<small>'+esc([c.venue?.fullName,tv].filter(Boolean).join(' · '))+'</small></span><span>'+esc(score||st.shortDetail||'')+(/^https:/.test(link||'')?'<small><a target="_blank" rel="noopener" href="'+esc(link)+'">Details ↗</a></small>':'')+'</span></div>';}).join('');
   body.scrollTop=0;
  }
- async function team(path,tid,name){const id=++run;say('Loading '+name+'…');
-  const base=API+path+'/teams/'+tid+'/schedule',more=path.startsWith('soccer/')?['?fixture=true']:['?seasontype=2','?seasontype=3'];
-  const got=await Promise.allSettled(['',...more].map(q=>get(base+q)));if(id!==run)return;
+ async function team(path,tid,name,extra){const id=++run;say('Loading '+name+'…');
+  const urls=[...new Set([path,...(extra||[])])].flatMap(p=>{const base=API+p+'/teams/'+tid+'/schedule';return ['',...(p.startsWith('soccer/')?['?fixture=true']:['?seasontype=2','?seasontype=3'])].map(q=>base+q);});
+  const got=await Promise.allSettled(urls.map(get));if(id!==run)return;
   const ok=got.filter(r=>r.status==='fulfilled');if(!ok.length)return fail();
   const all=new Map();ok.forEach(r=>(r.value.events||[]).forEach(e=>all.set(e.id,e)));
   rows([...all.values()],name+' · current season');
@@ -9689,36 +9689,166 @@ var sc=document.createElement('script');sc.async=true;sc.src='https://itunes.app
   try{const y=new Date().getFullYear();const got=await Promise.allSettled([y,y+1].map(n=>get(API+path+'/scoreboard?limit=1000&dates='+n)));if(id!==run)return;
    const ok=got.filter(r=>r.status==='fulfilled');if(!ok.length)return fail();
    rows(ok.flatMap(r=>r.value.events||[]),(who?who+' · ':'')+'tour calendar '+y+'–'+(y+1),who?'This is the full tour calendar. It does not confirm which events this player has entered.':'');}catch(e){if(id===run)fail();}}
- async function player(path,pid,name){const id=++run;if(SOLO.test(path))return tour(path,id,name);say('Finding '+name+'’s team…');
-  try{const j=await get(WEB+'sports/'+path+'/athletes/'+pid),t=j.athlete?.team;if(id!==run)return;
-   if(!t?.id)return say(name+' has no current team listed by ESPN.');team(path,t.id,name+' · '+(t.displayName||'team'));}catch(e){if(id===run)fail();}}
- const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,'').trim();
- function dist(a,b){let prev=[...Array(b.length+1).keys()],before=prev;for(let i=1;i<=a.length;i++){const cur=[i];for(let j=1;j<=b.length;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])cur[j]=Math.min(cur[j],before[j-2]+1);}before=prev;prev=cur;}return prev[b.length];}
- function score(q,name){const n=norm(name);if(n.startsWith(q))return 1.2;if(n.includes(q))return 1.1;const words=n.split(' '),parts=q.split(' ');
-  return parts.reduce((t,w)=>t+Math.max(...words.map(x=>1-Math.min(dist(w,x),dist(w,x.slice(0,w.length))+.2)/w.length)),0)/parts.length;}
- let index=null;
- function teamIndex(){return index||(index=Promise.allSettled(L.filter(([v])=>!SOLO.test(v)).map(async([path,label])=>(await get(API+path+'/teams?limit=1000')).sports[0].leagues[0].teams.map(({team:t})=>({name:t.displayName,sub:'Team · '+label,logo:t.logos?.[0]?.href,go:()=>team(path,t.id,t.displayName)})))).then(r=>{const all=r.flatMap(x=>x.value||[]);if(!all.length)index=null;return all;}));}
+ async function player(path,pid,name,known){const id=++run;if(SOLO.test(path))return tour(path,id,name);say('Finding '+name+'’s team…');
+  let t=null;try{t=(await get(WEB+'sports/'+path+'/athletes/'+pid)).athlete?.team;}catch(e){}
+  if(id!==run)return;t=t?.id?t:known;
+  if(!t?.id)return say('ESPN did not return a current team for '+name+'. Search the team name to see its schedule.');
+  team(path,t.id,name+' · '+(t.displayName||'team'));}
+ const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ø/gi,'o').toLowerCase().replace(/['’.]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+ // Built-in directory: "Name=nickname,nickname". Schedules and rosters are always fetched live.
+ const TEAMS={
+ 'football/nfl':'Arizona Cardinals;Atlanta Falcons;Baltimore Ravens;Buffalo Bills;Carolina Panthers;Chicago Bears;Cincinnati Bengals=cincy;Cleveland Browns;Dallas Cowboys;Denver Broncos;Detroit Lions;Green Bay Packers;Houston Texans;Indianapolis Colts;Jacksonville Jaguars=jags;Kansas City Chiefs=kc chiefs;Las Vegas Raiders=oakland raiders;Los Angeles Chargers;Los Angeles Rams;Miami Dolphins=fins;Minnesota Vikings=vikes;New England Patriots=pats;New Orleans Saints;New York Giants;New York Jets;Philadelphia Eagles=philly eagles;Pittsburgh Steelers;San Francisco 49ers=niners,forty niners;Seattle Seahawks=hawks;Tampa Bay Buccaneers=bucs;Tennessee Titans;Washington Commanders',
+ 'basketball/nba':'Atlanta Hawks;Boston Celtics=celts;Brooklyn Nets;Charlotte Hornets;Chicago Bulls;Cleveland Cavaliers=cavs;Dallas Mavericks=mavs;Denver Nuggets;Detroit Pistons;Golden State Warriors=dubs,gsw;Houston Rockets;Indiana Pacers;LA Clippers=los angeles clippers,clips;Los Angeles Lakers=la lakers;Memphis Grizzlies=grizz;Miami Heat;Milwaukee Bucks;Minnesota Timberwolves=wolves;New Orleans Pelicans=pels;New York Knicks=ny knicks;Oklahoma City Thunder=okc;Orlando Magic;Philadelphia 76ers=sixers;Phoenix Suns;Portland Trail Blazers=blazers;Sacramento Kings;San Antonio Spurs;Toronto Raptors=raps;Utah Jazz;Washington Wizards',
+ 'basketball/wnba':'Atlanta Dream;Chicago Sky;Connecticut Sun;Dallas Wings;Golden State Valkyries;Indiana Fever;Las Vegas Aces;Los Angeles Sparks;Minnesota Lynx;New York Liberty;Phoenix Mercury;Portland Fire;Seattle Storm;Toronto Tempo;Washington Mystics',
+ 'baseball/mlb':'Arizona Diamondbacks=dbacks;Athletics=oakland as,oakland athletics;Atlanta Braves;Baltimore Orioles=os;Boston Red Sox;Chicago Cubs;Chicago White Sox;Cincinnati Reds;Cleveland Guardians;Colorado Rockies;Detroit Tigers;Houston Astros=stros;Kansas City Royals;Los Angeles Angels;Los Angeles Dodgers;Miami Marlins;Milwaukee Brewers;Minnesota Twins;New York Mets;New York Yankees=yanks;Philadelphia Phillies;Pittsburgh Pirates;San Diego Padres;San Francisco Giants;Seattle Mariners;St. Louis Cardinals=saint louis cardinals;Tampa Bay Rays;Texas Rangers;Toronto Blue Jays=jays;Washington Nationals=nats',
+ 'hockey/nhl':'Anaheim Ducks;Boston Bruins;Buffalo Sabres;Calgary Flames;Carolina Hurricanes=canes;Chicago Blackhawks;Colorado Avalanche=avs;Columbus Blue Jackets;Dallas Stars;Detroit Red Wings;Edmonton Oilers;Florida Panthers;Los Angeles Kings;Minnesota Wild;Montreal Canadiens=habs;Nashville Predators=preds;New Jersey Devils;New York Islanders=isles;New York Rangers;Ottawa Senators=sens;Philadelphia Flyers;Pittsburgh Penguins=pens;San Jose Sharks;Seattle Kraken;St. Louis Blues;Tampa Bay Lightning=bolts;Toronto Maple Leafs=leafs;Utah Mammoth;Vancouver Canucks;Vegas Golden Knights;Washington Capitals=caps;Winnipeg Jets',
+ 'soccer/usa.1':'Atlanta United FC;Austin FC;CF Montréal;Charlotte FC;Chicago Fire FC;Colorado Rapids;Columbus Crew;D.C. United;FC Cincinnati;FC Dallas;Houston Dynamo FC;Inter Miami CF;LA Galaxy;LAFC=los angeles fc;Minnesota United FC;Nashville SC;New England Revolution;New York City FC=nycfc;Red Bull New York=new york red bulls;Orlando City SC;Philadelphia Union;Portland Timbers;Real Salt Lake;San Diego FC;San Jose Earthquakes;Seattle Sounders FC;Sporting Kansas City;St. Louis CITY SC;Toronto FC;Vancouver Whitecaps',
+ 'soccer/eng.1':'Arsenal=gunners;Aston Villa;AFC Bournemouth;Brentford;Brighton & Hove Albion;Chelsea;Coventry City;Crystal Palace;Everton;Fulham;Hull City;Ipswich Town;Leeds United;Liverpool;Manchester City=man city;Manchester United=man united,man utd,man u;Newcastle United;Nottingham Forest;Sunderland;Tottenham Hotspur=spurs,tottenham;West Ham United;Wolverhampton Wanderers=wolves;Burnley;Leicester City',
+ 'soccer/esp.1':'Real Madrid;Barcelona=barca,fc barcelona;Atlético Madrid=atleti;Athletic Club=athletic bilbao;Sevilla;Valencia;Villarreal;Real Betis;Real Sociedad',
+ 'soccer/ita.1':'Juventus=juve;Internazionale=inter milan,inter;AC Milan;Napoli;AS Roma;Lazio;Atalanta;Fiorentina',
+ 'soccer/ger.1':'Bayern Munich=bayern,bayern munchen;Borussia Dortmund=dortmund,bvb;Bayer Leverkusen;RB Leipzig;Eintracht Frankfurt',
+ 'soccer/fra.1':'Paris Saint-Germain=psg,paris sg;Marseille;Lyon;AS Monaco;Lille',
+ 'soccer/mex.1':'América=club america;Guadalajara=chivas;Cruz Azul;Pumas UNAM;Tigres UANL;Monterrey=rayados',
+ 'soccer/por.1':'Benfica;FC Porto;Sporting CP=sporting lisbon',
+ 'soccer/ned.1':'Ajax Amsterdam=ajax;PSV Eindhoven=psv;Feyenoord',
+ 'soccer/sco.1':'Celtic;Rangers=glasgow rangers',
+ 'soccer/tur.1':'Galatasaray;Fenerbahce;Besiktas',
+ 'soccer/bra.1':'Flamengo;Palmeiras;Santos;Corinthians;São Paulo',
+ 'soccer/arg.1':'Boca Juniors;River Plate',
+ 'soccer/ksa.1':'Al Nassr;Al Hilal;Al Ittihad',
+ 'soccer/fifa.world':'United States=usa,usmnt;Mexico;Canada;Argentina;Brazil;England;France;Spain;Germany;Portugal;Italy;Netherlands=holland;Belgium;Croatia;Japan;Morocco'};
+ const STARS={
+ 'football/nfl':'Patrick Mahomes;Josh Allen;Lamar Jackson;Joe Burrow;Jalen Hurts;Justin Jefferson;Christian McCaffrey;Travis Kelce;Saquon Barkley;Caleb Williams;Jayden Daniels;Dak Prescott;Aaron Rodgers;Myles Garrett;Derrick Henry;Kyler Murray',
+ 'basketball/nba':'LeBron James=lebron,king james;Stephen Curry=steph curry;Kevin Durant=kd;Giannis Antetokounmpo=giannis;Nikola Jokic=jokic;Luka Doncic=luka;Shai Gilgeous-Alexander=sga;Jayson Tatum;Victor Wembanyama=wemby;Anthony Edwards;Jalen Brunson;Joel Embiid;Devin Booker;Ja Morant;Cooper Flagg',
+ 'basketball/wnba':'Caitlin Clark;A’ja Wilson;Breanna Stewart;Angel Reese;Paige Bueckers;Sabrina Ionescu;Napheesa Collier',
+ 'baseball/mlb':'Shohei Ohtani=ohtani;Aaron Judge;Mookie Betts;Juan Soto;Bryce Harper;Mike Trout;Paul Skenes;Ronald Acuña Jr.;Freddie Freeman;Bobby Witt Jr.',
+ 'hockey/nhl':'Connor McDavid;Sidney Crosby;Alex Ovechkin=ovi;Auston Matthews;Nathan MacKinnon;Connor Bedard;Leon Draisaitl;Cale Makar',
+ 'soccer/usa.1':'Lionel Messi=messi,leo messi;Son Heung-min',
+ 'soccer/ksa.1':'Cristiano Ronaldo=cr7,ronaldo',
+ 'soccer/esp.1':'Kylian Mbappé=mbappe;Lamine Yamal;Vinícius Júnior=vini jr;Jude Bellingham;Robert Lewandowski',
+ 'soccer/eng.1':'Erling Haaland;Mohamed Salah=mo salah;Bukayo Saka;Cole Palmer',
+ 'soccer/ger.1':'Harry Kane',
+ 'tennis/atp':'Carlos Alcaraz;Jannik Sinner;Novak Djokovic',
+ 'tennis/wta':'Aryna Sabalenka;Coco Gauff;Iga Swiatek',
+ 'golf/pga':'Scottie Scheffler;Rory McIlroy;Tiger Woods',
+ 'golf/lpga':'Nelly Korda',
+ 'racing/f1':'Max Verstappen;Lewis Hamilton;Lando Norris;Charles Leclerc',
+ 'racing/nascar-premier':'Kyle Larson;Denny Hamlin',
+ 'mma/ufc':'Islam Makhachev;Alex Pereira;Ilia Topuria'};
+ const leagueName=p=>L.find(v=>v[0]===p)?.[1]||p.split('/')[0].toUpperCase();
+ const MAJOR=/^(football\/nfl|basketball\/(nba|wnba)|baseball\/mlb|hockey\/nhl|soccer\/(usa\.1|eng\.1|esp\.1|ita\.1|ger\.1|fra\.1))$/;
+ const parse=(src,kind)=>Object.entries(src).flatMap(([path,str])=>str.split(';').map(v=>{const [name,al]=v.split('=');return {kind,path,name,alias:al?al.split(','):[]};}));
+ const DIR=[...parse(TEAMS,'team'),...parse(STARS,'player')];
+
+ function editDistance(a,b){
+  const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);}
+  return d[a.length][b.length];
+ }
+ const sound=w=>w.replace(/ph/g,'f').replace(/ck/g,'k').replace(/^kn/,'n').replace(/gh/g,'g').replace(/c(?=[eiy])/g,'s').replace(/c/g,'k').replace(/z/g,'s').replace(/y/g,'i').replace(/(.)\1+/g,'$1');
+ function tokenScore(q,t){
+  if(t===q)return 100;
+  if(q.length>=2&&t.startsWith(q))return 82+8*q.length/t.length;
+  if(q.length>=4&&t.includes(q))return 62;
+  if(q.length<4||/\d/.test(q))return 0;
+  if(t.length<3)return 0;const sq=sound(q),st=sound(t),lim=q.length<6?1:q.length<10?2:3;if(sq.length<3)return 0;
+  if(sq===st)return 80;
+  let best=0,d=editDistance(q,t);if(d<=lim)best=76-13*d;
+  d=editDistance(sq,st);if(d<=lim)best=Math.max(best,70-13*d);
+  if(!best&&q.length>=5&&t.length>q.length&&editDistance(q,t.slice(0,q.length))<=1)best=48;
+  return best;
+ }
+ const FILLER=/^(schedule|schedules|game|games|the|next|season|vs|team|fc|cf)$/;
+ function score(q,names){
+  let parts=norm(q).split(' ').filter(Boolean);const useful=parts.filter(p=>!FILLER.test(p));if(useful.length)parts=useful;
+  const full=parts.join(' ');if(!full)return 0;let top=0;
+  for(const raw of names){const n=norm(raw);if(!n)continue;if(n===full){return 112;}
+   const tokens=n.split(' '),squash=tokens.join('');
+   const each=parts.map(p=>Math.max(...tokens.map(t=>tokenScore(p,t))));
+   let s=each.every(Boolean)?each.reduce((a,b)=>a+b,0)/each.length:0;
+   if(s&&parts.length>1)s+=6;
+   s=Math.max(s,tokenScore(parts.join(''),squash)-2);
+   top=Math.max(top,s);}
+  return top;
+ }
+ const core=n=>norm(n).replace(/\b(fc|cf|afc|sc)\b/g,'').replace(/\s+/g,' ').trim();
  const cache=new Map();
- function lookup(q){if(!cache.has(q))cache.set(q,get(WEB+'search?limit=50&type=player&query='+encodeURIComponent(q)).then(j=>j.items||[]).catch(()=>{cache.delete(q);return[];}));return cache.get(q);}
- async function players(q){let items=await lookup(q);
-  if(!items.some(x=>score(q,x.displayName)>.85)){const tries=[...new Set(q.split(' ').filter(w=>w.length>3).flatMap(w=>[w.slice(0,4),w.slice(0,3)]))].slice(0,4);items=items.concat((await Promise.all(tries.map(lookup))).flat());}
-  return items.filter(x=>x.sport&&(x.league||x.defaultLeagueSlug)).map(x=>{const path=x.sport+'/'+(x.defaultLeagueSlug||x.league);return{key:x.id+path,name:x.displayName,sub:'Player · '+(x.league||''),logo:x.headshot?.href||x.logos?.[0]?.href,go:()=>player(path,x.id,x.displayName)};});}
- async function suggest(q){const got=await Promise.all([teamIndex(),players(q)]),seen=new Set();
-  return got.flat().map(x=>({...x,s:score(q,x.name)})).filter(x=>x.s>=.6&&!seen.has(x.key||x.name+x.sub)&&seen.add(x.key||x.name+x.sub)).sort((a,b)=>b.s-a.s);}
+ function loadLeague(p){
+  if(!cache.has(p))cache.set(p,get(API+p+'/teams?limit=1000').then(j=>(j.sports?.[0]?.leagues?.[0]?.teams||[]).map(({team:t})=>({key:'team:'+p+':'+t.id,kind:'team',path:p,id:t.id,name:t.displayName,alias:[t.shortDisplayName,t.abbreviation,t.nickname,t.location,t.name].filter(Boolean),sub:'TEAM · '+leagueName(p),logo:t.logos?.[0]?.href,go:()=>team(p,t.id,t.displayName)}))).catch(()=>{cache.delete(p);return [];}));
+  return cache.get(p);
+ }
+ async function teamIndex(path){return (await Promise.all((path==='*'?L.map(v=>v[0]).filter(v=>!SOLO.test(v)):[path]).map(loadLeague))).flat();}
+
+ function lookup(q){const key='q:'+q;if(!cache.has(key))cache.set(key,get(WEB+'search?limit=50&type=player&query='+encodeURIComponent(q)).then(j=>j.items||[]).catch(()=>{cache.delete(key);return [];}));return cache.get(key);}
+ function athlete(x){const slug=x.defaultLeagueSlug||x.league||'',path=(x.sport||'')+'/'+slug,rel=x.teamRelationships?.[0],t=rel?.core||rel;
+  return {key:'player:'+path+':'+x.id,kind:'player',path,id:x.id,name:x.displayName,alias:[],sub:'ATHLETE · '+leagueName(path),logo:x.headshot?.href||x.logos?.[0]?.href,go:()=>player(path,x.id,x.displayName,t)};}
+ const usable=x=>x?.id&&x.displayName&&x.sport&&(x.sport==='soccer'||L.some(v=>v[0]===x.sport+'/'+(x.defaultLeagueSlug||x.league)));
+
+ // Turn a built-in entry into a live ESPN record when it is clicked.
+ async function open(e){const id=++run;say('Loading '+e.name+'…');
+  if(e.kind==='player'){
+   if(SOLO.test(e.path))return tour(e.path,id,e.name);
+   const sport=e.path.split('/')[0],found=(await lookup(e.name)).filter(x=>x.sport===sport&&usable(x));if(id!==run)return;
+   const hit=found.find(x=>core(x.displayName)===core(e.name))||found.find(x=>score(e.name,[x.displayName])>=70);
+   return hit?athlete(hit).go():fail();}
+  const sport=e.path.split('/')[0]+'/',wanted=[e.name,...e.alias].map(core);
+  const match=list=>list.find(x=>core(x.name)===wanted[0])||list.find(x=>wanted.includes(core(x.name)));
+  let hit=match(await loadLeague(e.path)),others=[];
+  if(sport==='soccer/'){
+   const all=(await teamIndex('*')).filter(x=>x.path.startsWith(sport));hit=hit||match(all);
+   if(hit)others=all.filter(x=>x.id===hit.id).map(x=>x.path);
+  }
+  if(id!==run)return;
+  if(!hit)return fail();
+  team(hit.path,hit.id,hit.name,others);
+ }
+ const logoCache=new Map();
+ function toItem(e){return {...e,key:e.kind+':'+e.path+':'+e.name,sub:(e.kind==='team'?'TEAM · ':'ATHLETE · ')+leagueName(e.path),logo:logoCache.get(core(e.name)),go:()=>open(e)};}
+
+ function rank(q,pool,path){
+  const scored=pool.map(x=>({...x,m:score(q,[x.name,...x.alias])})).filter(x=>x.m>0)
+   .map(x=>({...x,s:x.m+(x.kind==='team'?3:0)+(MAJOR.test(x.path)?5:0)+(x.star?7:0)}));
+  let hits=path==='*'?scored:scored.filter(x=>x.path===path),note='';
+  if(!hits.length&&scored.length){hits=scored;note='Nothing in '+leagueName(path)+' matched, so these are from other leagues.';}
+  hits.sort((a,b)=>b.s-a.s||a.name.localeCompare(b.name));
+  const top=Math.max(0,...hits.map(x=>x.m));hits=hits.filter(x=>x.m>=(top>=80?55:top-8));
+  const seen=new Set();
+  hits=hits.filter(x=>{const k=x.kind+':'+x.path.split('/')[0]+':'+core(x.name)+(x.path.includes('college')?x.path:'');return !seen.has(k)&&seen.add(k);});
+  if(!note&&hits[0]&&hits[0].m<80)note='Did you mean one of these?';
+  hits.note=note;return hits;
+ }
+ const builtIn=()=>DIR.map(e=>({...toItem(e),star:true}));
+ function local(q){return rank(q,builtIn(),sel.value);}
+ // Shows built-in matches at once, then adds live teams and athletes as ESPN answers.
+ async function suggest(q,push){
+  const path=sel.value,base=builtIn(),live=[],people=[];
+  const current=()=>{const names=new Map(base.map((x,i)=>[x.kind+':'+x.path.split('/')[0]+':'+core(x.name),i])),pool=base.slice();
+   for(const x of [...live,...people]){const i=names.get(x.kind+':'+x.path.split('/')[0]+':'+core(x.name));
+    if(i===undefined)pool.push(x);else{if(x.logo){pool[i]={...pool[i],logo:x.logo};logoCache.set(core(x.name),x.logo);}}}
+   return rank(q,pool,path);};
+  const paths=[...new Set([...L.map(v=>v[0]).filter(v=>!SOLO.test(v)&&(path==='*'||v===path||MAJOR.test(v)))])];
+  const teamJobs=paths.map(p=>loadLeague(p).then(t=>{live.push(...t);push(current(),false);}));
+  const best=local(q)[0],tokens=q.split(' ').filter(t=>t.length>=3);
+  const terms=[...new Set([q,...tokens,...tokens.filter(t=>t.length>=6).map(t=>t.slice(0,4)),...(best&&best.kind==='player'?[best.name]:[])])].slice(0,6);
+  const playerJobs=terms.map(t=>lookup(t).then(items=>{people.push(...items.filter(usable).map(athlete));push(current(),false);}));
+  await Promise.all([...teamJobs,...playerJobs]);push(current(),true);
+ }
  const form=dlg.querySelector('form'),list=document.createElement('div');list.id='ccSchedSuggest';list.setAttribute('role','listbox');list.hidden=true;form.appendChild(list);
  input.setAttribute('role','combobox');input.setAttribute('aria-controls',list.id);input.setAttribute('aria-expanded','false');input.autocomplete='off';input.spellcheck=false;
  let timer,typed=0,active=-1;
  function hide(){clearTimeout(timer);typed++;list.hidden=true;active=-1;input.setAttribute('aria-expanded','false');}
- function show(items){list.hidden=false;active=-1;input.setAttribute('aria-expanded','true');list.innerHTML=items.length?'':'<p>No close matches yet. Keep typing.</p>';
-  items.slice(0,8).forEach(x=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.innerHTML=(x.logo?'<img src="'+esc(x.logo)+'" alt="">':'<i></i>')+'<span>'+esc(x.name)+'<small>'+esc(x.sub)+'</small></span>';b.onclick=()=>{input.value=x.name;hide();x.go();};list.appendChild(b);});}
- input.addEventListener('input',()=>{hide();const q=norm(input.value),id=typed;if(q.length<2)return;timer=setTimeout(async()=>{const items=await suggest(q);if(id===typed)show(items);},250);});
+ function show(items,done){list.hidden=false;active=-1;input.setAttribute('aria-expanded','true');list.innerHTML=items.length?'':'<p>'+(done?'No close match. Try a city, nickname or last name.':'Searching…')+'</p>';
+  if(items.note)list.innerHTML='<p>'+esc(items.note)+'</p>'+list.innerHTML;
+  items.slice(0,12).forEach(x=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.innerHTML=(x.logo?'<img src="'+esc(x.logo)+'" alt="">':'<i></i>')+'<span>'+esc(x.name)+'<small>'+esc(x.sub)+'</small></span>';b.onclick=()=>{input.value=x.name;hide();x.go();};list.appendChild(b);});}
+ input.addEventListener('input',()=>{hide();const q=norm(input.value),id=typed;if(q.length<2)return;const push=(items,done)=>{if(id===typed&&(active<0))show(items,done);};push(local(q),false);timer=setTimeout(()=>suggest(q,push),220);});
  window.addEventListener('keydown',e=>{if(e.target!==input||list.hidden)return;const o=[...list.querySelectorAll('button')];if(['Escape','Enter','ArrowUp','ArrowDown'].includes(e.key))e.stopImmediatePropagation();
   if(e.key==='Escape'){e.preventDefault();hide();}
   else if(o.length&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();active=active<0&&e.key==='ArrowUp'?o.length-1:(active+(e.key==='ArrowDown'?1:-1)+o.length)%o.length;o.forEach((b,i)=>b.setAttribute('aria-selected',i===active));o[active].scrollIntoView({block:'nearest'});}
   else if(e.key==='Enter'&&active>=0){e.preventDefault();o[active].click();}
   else if(e.key==='Enter'){e.preventDefault();form.requestSubmit();}},true);
  dlg.addEventListener('click',e=>{if(!form.contains(e.target))hide();});dlg.addEventListener('close',hide);
- async function search(q){hide();const id=++run;say('Searching…');const items=await suggest(norm(q));if(id!==run)return;items.length?grid(items.slice(0,40)):say('No close matches. Try a last name or city.');}
+ async function search(q){hide();const id=++run;const paint=(items,done)=>{if(id!==run)return;if(!items.length){say(done?'No close match found. Try a city, nickname or last name.':'Searching teams and athletes…');return;}grid(items.slice(0,60));if(items.note)body.insertAdjacentHTML('afterbegin','<p>'+esc(items.note)+'</p>');};
+  paint(local(norm(q)),false);await suggest(norm(q),paint);}
  document.getElementById('ccSchedOpen').addEventListener('click',()=>{dlg.showModal();if(!body.innerHTML)league(sel.value);});
  dlg.querySelector('.x').onclick=()=>dlg.close();
  sel.onchange=()=>{input.value='';hide();league(sel.value);};
@@ -23231,31 +23361,70 @@ table { max-width: 100%; }
 </script>
 <script id="cc-tab-voice">
 (function(){
- const mic=document.getElementById('ccTabMic'),input=document.getElementById('ccTabSearch'),hint=document.querySelector('.cc-tab-finder-hint,.cc-tab-search-hint');
+ const mic=document.getElementById('ccTabMic'),input=document.getElementById('ccTabSearch');
  if(!mic||!input)return;
- const Rec=window.SpeechRecognition||window.webkitSpeechRecognition,say=t=>{if(!hint)return;hint.textContent=t;hint.style.cssText='display:block!important;visibility:visible!important;opacity:1!important;margin:8px 4px 0;text-align:center;color:#ecd49b;font-size:13px';clearTimeout(hint.t);hint.t=setTimeout(()=>hint.removeAttribute('style'),7000);};
- const extra={bettingTable:'sports betting',social:'social club social studio',sportsArena:'sports center sport scores',landing:'home homepage main page',healthWellness:'health wellness',newsCoverage:'twenty four seven news',calculator:'calculator',clock:'alarm clock',maps:'maps',ai:'ai assistant'};
+ const hint=document.querySelector('.cc-tab-finder-hint,.cc-tab-search-hint');
+ const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const say=t=>{
+  let h=document.querySelector('.cc-tab-finder-hint,.cc-tab-search-hint')||hint;
+  if(!h){h=document.createElement('div');h.className='cc-tab-search-hint';mic.insertAdjacentElement('afterend',h);}
+  h.textContent=t;
+  h.style.cssText='display:block!important;visibility:visible!important;opacity:1!important;margin:8px 4px 0;text-align:center;color:#ecd49b;font-size:13px;line-height:1.45';
+  clearTimeout(h._voiceTimer);h._voiceTimer=setTimeout(()=>{if(h.isConnected)h.removeAttribute('style');},9000);
+ };
+ const clean=t=>' '+String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()+' ';
+ const extra={bettingTable:'sports betting sportsbook',social:'social club social studio',sportsArena:'sports center sports scores',landing:'home homepage main page',healthWellness:'health wellness',newsCoverage:'twenty four seven news',calculator:'calculator',clock:'alarm clock',maps:'maps',ai:'ai assistant'};
  const aliases={searchEngine:'google web search internet browser',weather:'forecast temperature weather',eatery:'food restaurant restaurants dining dinner lunch',transportation:'flight flights airport rides car rental transportation',estates:'hotel hotels short stays lodging',homeSearch:'house houses real estate rent',shopping:'shop shopping store stores',markets:'stocks stock market crypto investing',bettingTable:'bet betting sportsbook odds',banking:'bank banking zelle',movieTheater:'movie movies cinema film',account:'account login sign in profile',audio:'audiobook audiobooks books podcast',soundscape:'music soundscape ambient',journal:'journal diary reflections',campus:'campus courses school',community:'community chat',news:'headlines world news',arcade:'arcade games'};
- const clean=t=>' '+String(t).toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()+' ';
- function tabs(){return[...document.querySelectorAll('.cc-atlas-navigation nav.main-tabs button')].map(b=>({b,id:b.dataset.ccTabTarget||(b.getAttribute('onclick')||'').match(/switchMainTab\('(\w+)'/)?.[1],label:(b.querySelector('.cc-tab-label')||b).textContent.trim()})).filter(t=>t.id);}
- function match(said){const q=clean(said);
-  const ranked=tabs().map(t=>{let n=0;for(const name of[t.label,...(extra[t.id]?[extra[t.id]]:[])]){const c=clean(name);if(q.includes(c))n=Math.max(n,100+c.length);}
-   if(extra[t.id]&&['social club','social studio','sports center','home page','ai assistant','alarm clock','sports betting'].some(x=>extra[t.id].includes(x)&&q.includes(' '+x+' ')))n=Math.max(n,111);
-   const words=(aliases[t.id]||'')+' '+(extra[t.id]||'');n+=new Set(words.split(' ').filter(w=>w.length>2&&q.includes(' '+w+' '))).size*10;return{...t,n};}).sort((a,b)=>b.n-a.n);
-  return ranked[0]?.n&&ranked[0].n>(ranked[1]?.n||0)?ranked[0]:null;}
- let rec=null;
+ function tabs(){return [...document.querySelectorAll('.cc-atlas-navigation nav.main-tabs button')].map(b=>({b,id:b.dataset.ccTabTarget||(b.getAttribute('onclick')||'').match(/switchMainTab\('(\w+)'/)?.[1],label:(b.querySelector('.cc-tab-label')||b).textContent.trim()})).filter(t=>t.id);}
+ function scoreText(q,text){
+  const a=clean(q).trim(),b=clean(text).trim();if(!a||!b)return 0;
+  if(a===b)return 120;if(b.includes(a)||a.includes(b))return 95+Math.min(b.length,20)/10;
+  const aw=a.split(' '),bw=b.split(' ');let score=0;
+  for(const x of aw){let best=0;for(const y of bw){if(x===y)best=1;else if(x.length>=3&&y.length>=3&&(x.startsWith(y)||y.startsWith(x)))best=Math.max(best,.82);else if(x.length>=4&&y.length>=4){let d=lev(x,y);if(d<=1)best=Math.max(best,.76);else if(d<=2&&Math.max(x.length,y.length)>=7)best=Math.max(best,.55);}}score+=best;}
+  return score/Math.max(aw.length,bw.length)*80;
+ }
+ function lev(a,b){let r=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let n=[i];for(let j=1;j<=b.length;j++)n[j]=Math.min(n[j-1]+1,r[j]+1,r[j-1]+(a[i-1]===b[j-1]?0:1));r=n;}return r[b.length];}
+ function match(spoken){
+  const q=clean(spoken).trim();if(!q)return null;
+  const ranked=tabs().map(t=>{const names=[t.label,...(extra[t.id]?[extra[t.id]]:[]),(aliases[t.id]||'')];let n=Math.max(...names.map(x=>scoreText(q,x)));return{...t,n};}).sort((a,b)=>b.n-a.n);
+  return ranked[0]&&ranked[0].n>=48?ranked[0]:null;
+ }
+ let rec=null,watchdog=null,heard=false;
+ function stop(){clearTimeout(watchdog);watchdog=null;mic.setAttribute('aria-pressed','false');if(rec){try{rec.onend=null;rec.stop();}catch(e){}rec=null;}}
+ function keyboardFallback(){
+  say('Voice recognition is unavailable in this mobile browser. Your search is ready — tap the microphone on your phone keyboard and speak.');
+  input.focus({preventScroll:true});
+ }
  mic.addEventListener('click',()=>{
-  if(rec){rec.stop();return;}
-  if(!Rec){say('Voice search is not supported in this browser. Try Chrome, Edge or Safari.');return;}
-  rec=new Rec();rec.lang='en-US';rec.interimResults=false;rec.maxAlternatives=3;let heard=false;
-  rec.onresult=e=>{heard=true;const options=[...e.results[0]].map(a=>a.transcript);let hit=null;for(const o of options){hit=match(o);if(hit)break;}
-   if(hit){say('Opening '+hit.label+'…');input.value='';hit.b.click();}
-   else{input.value=options[0];input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();say('I heard “'+options[0]+'”. Pick a result, or tap the mic and say the section name.');}};
-  rec.onerror=e=>{heard=true;say(e.error==='not-allowed'||e.error==='service-not-allowed'?'Microphone access is blocked. Allow it in your browser settings and open the page over HTTPS.':'I could not hear that. Tap the mic and try again.');};
-  rec.onend=()=>{mic.setAttribute('aria-pressed','false');rec=null;if(!heard)say('I did not hear anything. Tap the mic and try again.');};
-  try{rec.start();mic.setAttribute('aria-pressed','true');say('Listening… say a section, like “Sports Center” or “Weather”.');}catch(e){rec=null;say('The microphone could not start. Try again.');}
+  if(rec){stop();say('Voice search stopped.');return;}
+  if(!Rec){keyboardFallback();return;}
+  try{
+   const r=new Rec();rec=r;heard=false;
+   r.lang=(navigator.language||'en-US');r.interimResults=true;r.continuous=false;r.maxAlternatives=5;
+   r.onstart=()=>{mic.setAttribute('aria-pressed','true');say('Listening… speak naturally. For example, “open Sports Center” or “take me to Weather”.');};
+   r.onaudiostart=()=>say('I can hear you — keep speaking.');
+   r.onspeechstart=()=>say('Hearing you…');
+   r.onresult=e=>{
+    let interim='',finalText='';const choices=[];
+    for(let i=e.resultIndex;i<e.results.length;i++){const result=e.results[i];for(let j=0;j<result.length;j++){const t=result[j].transcript.trim();if(t&&!choices.includes(t))choices.push(t);}if(result.isFinal)finalText+=result[0].transcript+' ';else interim+=result[0].transcript+' ';}
+    if(interim&&!finalText)say('I heard: “'+interim.trim()+'”…');
+    if(finalText||e.results[e.results.length-1]?.isFinal){
+     heard=true;const candidates=choices.map(t=>({t,hit:match(t)})).sort((a,b)=>(b.hit?.n||0)-(a.hit?.n||0));
+     const best=candidates.find(x=>x.hit);
+     if(best){say('Opening '+best.hit.label+'…');input.value='';best.hit.b.click();stop();}
+     else{const heardText=(finalText||choices[0]||interim).trim();input.value=heardText;input.dispatchEvent(new Event('input',{bubbles:true}));say('I heard “'+heardText+'”. Choose the closest suggestion or try saying the destination again.');}
+    }
+   };
+   r.onerror=e=>{
+    heard=true;const messages={'not-allowed':'Microphone permission is blocked. Allow microphone access for this site in your browser settings.','service-not-allowed':'Speech recognition is blocked by this browser or network. Try your browser’s keyboard dictation instead.','audio-capture':'Your microphone is unavailable. Check that another app is not using it.','no-speech':'I didn’t detect speech. Move closer to the microphone and try again.','network':'Speech recognition could not reach its service. Check your connection and try again.','aborted':'Voice search was stopped.'};
+    say(messages[e.error]||'I could not understand that. Please try again or use your phone keyboard’s dictation.');
+   };
+   r.onend=()=>{if(rec===r){clearTimeout(watchdog);rec=null;mic.setAttribute('aria-pressed','false');if(!heard)say('I didn’t catch that. Tap the mic and speak after “Listening…” appears.');}};
+   r.start();
+   watchdog=setTimeout(()=>{if(rec===r&&!heard){try{r.stop();}catch(e){}say('Still waiting for speech. Tap the mic again, or use keyboard dictation.');}},12000);
+  }catch(e){rec=null;mic.setAttribute('aria-pressed','false');keyboardFallback();}
  });
-})();
+})(); 
 </script>
 </body></html>
 
