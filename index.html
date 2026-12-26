@@ -23460,7 +23460,9 @@ table { max-width: 100%; }
  const mic=document.getElementById('ccTabMic'),input=document.getElementById('ccTabSearch');
  if(!mic||!input)return;
  const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
- // Spoken names for every navigation tab, including common ways phones mishear them.
+ const mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||'')||
+  (navigator.maxTouchPoints>1&&/Macintosh/i.test(navigator.userAgent||''));
+ // Spoken names for all 33 homepage destinations, including common phone transcription variants.
  const NAMES={
   landing:'home|home page|homepage|main page|start page|landing page',
   newsCoverage:'24 7 news coverage|24 7 news|24 7|24 hour news|news coverage|live news',
@@ -23494,7 +23496,8 @@ table { max-width: 100%; }
   calculator:'ti 84 evo graphing lab|ti 84|graphing lab|graphing calculator|calculator|math',
   transportation:'transportation|transport|flights|flight|airport|rides|ride|car rental',
   weather:'weather|whether|forecast|temperature',
-  news:'world news|news|headlines|global news'};
+  news:'world news|news|headlines|global news'
+ };
  const clean=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ')
   .replace(/\b(twenty four|twentyfour)\b/g,'24').replace(/\bseven\b/g,'7').replace(/\b247\b/g,'24 7').replace(/\b(t i|tea eye|ti)\b/g,'ti').replace(/\b(eighty four|eighty 4)\b/g,'84').replace(/\bti84\b/g,'ti 84').trim();
  const strip=t=>{let s=clean(t),p;do{p=s;s=s.replace(/^(hey|ok|okay|um|uh|please|can you|could you|i want to|i want|i need to|i need|id like to|let s|lets|open up|open|go to|goto|go|take me to|take me|show me|show|navigate to|bring up|pull up|launch|visit|switch to|see|check|the|my|a|an|to)\s+/,'').replace(/\s+(please|tab|page|section|for me|now)$/,'');}while(s!==p);return s;};
@@ -23512,7 +23515,7 @@ table { max-width: 100%; }
  function tabs(){return [...document.querySelectorAll('button[id^="tab"][data-cc-tab-target],button[id^="tab"][onclick*="switchMainTab"]')].map(b=>({b,id:b.dataset.ccTabTarget||(b.getAttribute('onclick')||'').match(/switchMainTab\('(\w+)'/)?.[1],label:(b.querySelector('.cc-tab-label')||b).textContent.trim()})).filter(t=>t.id);}
  function match(heard){
   const forms=[...new Set([clean(heard),strip(heard)])].filter(Boolean);let best=null;
-  for(const t of tabs()){const names=[clean(t.label),...(NAMES[t.id]||'').split('|')].filter(Boolean);
+  for(const t of tabs()){const names=[clean(t.label),...(NAMES[t.id]||'').split('|').map(clean)].filter(Boolean);
    for(const q of forms)for(const p of names){const n=score(q,p);if(n>=60&&(!best||n>best.n))best={...t,n};}}
   return best;
  }
@@ -23523,41 +23526,79 @@ table { max-width: 100%; }
   h.style.cssText='display:block!important;visibility:visible!important;opacity:1!important;margin:8px 4px 0;text-align:center;color:#ecd49b;font-size:13px;line-height:1.45';
   clearTimeout(h._voiceTimer);h._voiceTimer=setTimeout(()=>h.removeAttribute('style'),9000);
  };
- let rec=null,timer=null;
- const reset=()=>{clearTimeout(timer);rec=null;mic.setAttribute('aria-pressed','false');};
- function keyboardFallback(){say('This browser can’t listen directly. Tap the microphone on your phone keyboard and say the tab name.');input.focus({preventScroll:true});}
+ let rec=null,timer=null,interimTimer=null;
+ const reset=()=>{clearTimeout(timer);clearTimeout(interimTimer);rec=null;mic.setAttribute('aria-pressed','false');};
+ function keyboardFallback(reason){
+  reset();
+  say(reason||'If voice listening is unavailable, tap the microphone on your phone keyboard and say the tab name.');
+  try{input.focus({preventScroll:true});}catch(e){input.focus();}
+ }
  mic.addEventListener('click',()=>{
   if(rec){const r=rec;reset();try{r.abort();}catch(e){}say('Voice search stopped.');return;}
-  if(!Rec){keyboardFallback();return;}
-  const r=new Rec();let heard=[],done=false,failed=false;
-  // Acts on the final result, or on what was heard so far if the phone never sends one.
+  if(!Rec){keyboardFallback('This browser does not support direct voice listening. Tap the microphone on your phone keyboard and say a tab name.');return;}
+  let r;
+  try{r=new Rec();}catch(e){keyboardFallback();return;}
+  let heard=[],done=false,failed=false,finalSeen=false;
   const finish=()=>{
-   if(done||rec!==r)return;done=true;reset();try{r.stop();}catch(e){}
+   if(done||rec!==r)return;done=true;clearTimeout(timer);clearTimeout(interimTimer);
    const best=heard.map(match).filter(Boolean).sort((a,b)=>b.n-a.n)[0];
-   if(best){say('Opening '+best.label+'…');input.value='';input.blur();best.b.click();}
-   else if(heard.length){input.value=strip(heard[0])||heard[0];input.dispatchEvent(new Event('input',{bubbles:true}));say('I heard “'+heard[0]+'”. Tap a suggestion, or tap the mic and say the tab name again.');}
-   else if(!failed)say('I didn’t catch that. Tap the mic, wait for “Listening”, then say the tab name.');
+   if(best){
+    reset();try{r.stop();}catch(e){}
+    say('Opening '+best.label+'…');input.value='';input.blur();best.b.click();return;
+   }
+   if(heard.length){
+    reset();try{r.stop();}catch(e){}
+    const transcript=heard.sort((a,b)=>b.length-a.length)[0];
+    input.value=strip(transcript)||transcript;
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+    input.dispatchEvent(new Event('change',{bubbles:true}));
+    say('I heard “'+transcript+'”. Choose the matching destination below, or try saying its name again.');
+    return;
+   }
+   if(failed){keyboardFallback('Your phone did not provide a speech transcript. Tap the microphone on your phone keyboard and say the destination name.');return;}
+   keyboardFallback('I didn’t receive a voice result. Tap your phone keyboard’s microphone and say the destination name.');
   };
   r.lang=/^en/i.test(navigator.language||'')?navigator.language:'en-US';
   r.interimResults=true;r.continuous=false;r.maxAlternatives=5;
   r.onresult=e=>{
    if(rec!==r)return;
-   const list=Array.from(e.results),top=list.map(x=>x[0].transcript).join(' ').trim(),alts=[top];
+   const list=Array.from(e.results),top=list.map(x=>x[0]?.transcript||'').join(' ').trim(),alts=[top];
    for(const res of list)for(let j=1;j<res.length;j++)alts.push(res[j].transcript.trim());
-   heard=[...new Set(alts)].filter(Boolean);if(!heard.length)return;
-   say('I heard: “'+top+'”');clearTimeout(timer);
-   if(list[list.length-1].isFinal)finish();else timer=setTimeout(finish,1500);
+   heard=[...new Set([...heard,...alts])].filter(Boolean);
+   finalSeen=list.some(x=>x.isFinal);
+   if(!heard.length)return;
+   say('I heard: “'+top+'”');
+   clearTimeout(interimTimer);
+   // Mobile speech services often pause between interim and final transcripts.
+   if(finalSeen)interimTimer=setTimeout(finish,mobile?900:350);
+   else interimTimer=setTimeout(finish,mobile?3200:1800);
   };
   r.onerror=e=>{
-   if(rec!==r||e.error==='aborted')return;failed=true;
-   const m={'not-allowed':'Microphone is blocked. Allow microphone access for this site in your phone’s browser settings.','service-not-allowed':'Speech recognition is turned off. On iPhone, turn on Siri and Dictation, or use the keyboard microphone.','audio-capture':'The microphone is unavailable. Close other apps that may be using it.','no-speech':'I didn’t hear anything. Tap the mic and speak after “Listening” appears.','network':'Speech service unreachable. Check your connection.'};
-   say(m[e.error]||'Voice search failed. Try your keyboard microphone.');
+   if(rec!==r||e.error==='aborted')return;
+   failed=true;
+   const m={
+    'not-allowed':'Microphone access is blocked. Allow microphone access for this site in your browser settings.',
+    'service-not-allowed':'Your phone’s speech service is unavailable. Try enabling voice input or using your keyboard microphone.',
+    'audio-capture':'The microphone is unavailable. Close other apps that may be using it, then try again.',
+    'no-speech':'No speech transcript arrived. Try again, or use the microphone on your phone keyboard.',
+    'network':'The speech service could not connect. Check your connection or use your keyboard microphone.',
+    'language-not-supported':'This browser does not support the selected speech language. Try your phone keyboard microphone.',
+    'bad-grammar':'The speech service could not process that request. Try your keyboard microphone.'
+   };
+   say(m[e.error]||'Voice recognition did not return a result. Try your phone keyboard microphone.');
+   if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'||e.error==='language-not-supported'){
+    setTimeout(()=>{if(rec===r&&!heard.length)keyboardFallback(m[e.error]);},250);
+   }
   };
-  r.onend=finish;
-  try{rec=r;r.start();mic.setAttribute('aria-pressed','true');say('Starting the microphone…');
-   r.onstart=()=>say('Listening… say a tab name, like “Weather” or “Sports Center”.');
-   timer=setTimeout(finish,9000);
-  }catch(e){reset();keyboardFallback();}
+  r.onnomatch=()=>{if(rec===r&&!heard.length){failed=true;say('I couldn’t identify those words. Try again or use your phone keyboard microphone.');}};
+  r.onend=()=>{if(rec===r)finish();};
+  try{
+   rec=r;mic.setAttribute('aria-pressed','true');
+   say('Listening… say a tab name, like “Weather” or “Sports Center”.');
+   r.start();
+   // Mobile browsers need more time to return a final transcript.
+   timer=setTimeout(()=>{if(rec===r)finish();},mobile?18000:12000);
+  }catch(e){keyboardFallback('The microphone could not start. Check site microphone permission, or use your phone keyboard microphone.');}
  });
  window.ccMatchTab=t=>match(t)?.id||null;
 })();
