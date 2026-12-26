@@ -9640,7 +9640,7 @@ var sc=document.createElement('script');sc.async=true;sc.src='https://itunes.app
 #ccSched{width:min(880px,94vw);height:min(86vh,820px);padding:0;overflow:visible;border:1px solid #4ce6ff66;border-radius:22px;background:linear-gradient(160deg,#10283f,#06101c 60%);color:#eaf6ff;box-shadow:0 30px 90px #000d,0 0 40px #4ce6ff22}
 #ccSched[open]{display:flex;flex-direction:column}#ccSched::backdrop{background:#020812d9;backdrop-filter:blur(7px)}
 #ccSched header{display:block!important;position:relative!important;z-index:500!important;overflow:visible!important;margin:0!important;background:transparent!important;padding:20px 22px 14px!important;border-bottom:1px solid #4ce6ff26}#ccSched h3{margin:0 44px 12px 0;font:700 1.7rem Georgia,serif}#ccSched h3 em{color:#72edff}
-#ccSched .x{position:absolute;right:16px;top:16px}#ccSched button,#ccSched input,#ccSched select{font:inherit;color:#eaf6ff;background:#0b1c2e;border:1px solid #4ce6ff55;border-radius:11px;padding:10px 13px}#ccSched button{cursor:pointer}#ccSched button:hover{border-color:#72edff}
+#ccSched .x{position:absolute;right:16px;top:16px}#ccSched .back{position:absolute;left:16px;top:16px}#ccSched header h3{padding:0 52px 0 64px;text-align:center}#ccSchedBody h4{margin:0 0 12px;font-size:1.25rem;color:#72edff}#ccSched button,#ccSched input,#ccSched select{font:inherit;color:#eaf6ff;background:#0b1c2e;border:1px solid #4ce6ff55;border-radius:11px;padding:10px 13px}#ccSched button{cursor:pointer}#ccSched button:hover{border-color:#72edff}
 #ccSched form{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:501}#ccSched form select{flex:1 0 100%;min-width:0}#ccSched form input{flex:1 1 200px;min-width:0}#ccSched form>button{flex:0 0 auto}
 #ccSchedBody{overflow:auto;padding:14px 22px 22px;flex:1}
 .ccs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:9px}.ccs-grid button{display:flex;align-items:center;gap:10px;text-align:left}.ccs-grid img{width:30px;height:30px;object-fit:contain}.ccs-grid small{display:block;color:#8fb3cc}
@@ -9653,22 +9653,24 @@ var sc=document.createElement('script');sc.async=true;sc.src='https://itunes.app
 #ccSched #ccSchedSuggest button:hover,#ccSched #ccSchedSuggest button[aria-selected="true"]{background:#4ce6ff1f;border-color:#72edff66}
 #ccSchedSuggest img,#ccSchedSuggest i{width:34px;height:34px;object-fit:contain;flex:0 0 34px}#ccSchedSuggest small{display:block;color:#8fb3cc}#ccSched #ccSchedBody{position:relative;z-index:1;min-height:0}
 @media(max-width:600px){#ccSched header{padding:18px 16px 14px!important}#ccSched form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}#ccSched form select{grid-column:1/-1;width:100%}#ccSched form input{width:100%;min-width:0;font-size:16px}#ccSched form>button{min-width:86px}#ccSchedSuggest{max-height:min(54dvh,520px);left:0;right:0;border-radius:0 0 14px 14px}#ccSched #ccSchedSuggest button{min-height:58px;padding:10px 12px;white-space:normal}#ccSched #ccSchedSuggest button span{min-width:0;overflow-wrap:anywhere}}
-</style><header><button type="button" class="x" aria-label="Close schedules">✕</button><h3 id="ccSchedTitle">Season <em>Schedules.</em></h3>
+</style><header><button type="button" class="back" hidden>← Back</button><button type="button" class="x" aria-label="Close schedules">✕</button><h3 id="ccSchedTitle">Season <em>Schedules.</em></h3>
 <form role="search"><select aria-label="Browse a league"></select><input type="search" placeholder="Search worldwide teams or athletes — try “Ravens”, “Real Madrid”, “Lakers” or a misspelling…" aria-label="Search all major league teams and athletes" autocomplete="off" aria-autocomplete="list"><button type="submit">Search</button></form></header><div id="ccSchedBody" aria-live="polite"></div></dialog>
 <script id="cc-sched-script">
 (function(){
  const dlg=document.getElementById('ccSched'),body=document.getElementById('ccSchedBody'),sel=dlg.querySelector('select'),input=dlg.querySelector('input');
  const L=[['football/nfl','NFL'],['football/college-football','College Football'],['basketball/nba','NBA'],['basketball/wnba','WNBA'],['basketball/mens-college-basketball','Men’s College Basketball'],['basketball/womens-college-basketball','Women’s College Basketball'],['baseball/mlb','MLB'],['baseball/college-baseball','College Baseball'],['hockey/nhl','NHL'],['soccer/usa.1','MLS'],['soccer/usa.nwsl','NWSL'],['soccer/eng.1','Premier League'],['soccer/esp.1','LaLiga'],['soccer/ita.1','Serie A'],['soccer/ger.1','Bundesliga'],['soccer/fra.1','Ligue 1'],['soccer/mex.1','Liga MX'],['soccer/uefa.champions','Champions League'],['soccer/uefa.europa','Europa League'],['soccer/eng.2','EFL Championship'],['soccer/por.1','Portugal Primeira Liga'],['soccer/ned.1','Eredivisie'],['soccer/sco.1','Scottish Premiership'],['soccer/tur.1','Turkish Süper Lig'],['soccer/bra.1','Brazil Série A'],['soccer/arg.1','Argentina Primera'],['soccer/ksa.1','Saudi Pro League'],['soccer/fifa.world','World Cup National Teams'],['football/cfl','CFL'],['tennis/atp','ATP Tennis'],['tennis/wta','WTA Tennis'],['golf/pga','PGA Tour'],['golf/lpga','LPGA'],['racing/f1','Formula 1'],['racing/nascar-premier','NASCAR'],['racing/irl','IndyCar'],['mma/ufc','UFC']];
- const SOLO=/^(tennis|golf|racing|mma)\//,API='https://site.api.espn.com/apis/site/v2/sports/',WEB='https://site.web.api.espn.com/apis/common/v3/';
+ const SOLO=/^(tennis|golf|racing|mma)\//,API='https://site.web.api.espn.com/apis/site/v2/sports/',ALT='https://site.api.espn.com/apis/site/v2/sports/',WEB='https://site.web.api.espn.com/apis/common/v3/';
  sel.add(new Option('All Major Leagues · Global Search','*'));L.forEach(([v,n])=>sel.add(new Option(n,v)));sel.value='*';
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
- const get=async u=>{const r=await fetch(u,window.AbortSignal&&AbortSignal.timeout?{signal:AbortSignal.timeout(9000)}:undefined);if(!r.ok)throw new Error(r.status);return r.json();};
- let run=0;const say=t=>body.innerHTML='<p>'+esc(t)+'</p>';
+ const get=async u=>{try{return await request(u);}catch(e){if(!u.startsWith(API))throw e;return request(ALT+u.slice(API.length));}};
+ const request=async u=>{const r=await fetch(u,window.AbortSignal&&AbortSignal.timeout?{signal:AbortSignal.timeout(9000)}:undefined);if(!r.ok)throw new Error(r.status);return r.json();};
+ let run=0,picked='';const back=dlg.querySelector('.back');
+ const say=t=>{back.hidden=false;body.innerHTML=(picked?'<h4>'+esc(picked)+'</h4>':'')+'<p>'+esc(t)+'</p>';};
  const fail=()=>say('That schedule could not be loaded from ESPN. Check your connection and try again.');
- function grid(items){body.innerHTML='<div class="ccs-grid"></div>';items.forEach(x=>{const b=document.createElement('button');b.type='button';b.innerHTML=(x.logo?'<img src="'+esc(x.logo)+'" alt="">':'')+'<span>'+esc(x.name)+'<small>'+esc(x.sub||'')+'</small></span>';b.onclick=()=>{run++;x.go();};body.firstChild.appendChild(b);});}
- async function league(path){const id=++run;if(path==='*'){grid(DIR.filter(x=>x.kind==='team'&&/^(football\/nfl|basketball\/nba|baseball\/mlb|hockey\/nhl)$/.test(x.path)).map(toItem));body.insertAdjacentHTML('afterbegin','<p>Popular teams. Type any team or athlete above, or pick a league.</p>');return;}if(SOLO.test(path))return tour(path,id);
-  say('Loading teams…');const items=await teamIndex(path);if(id!==run)return;items.length?grid(items):fail();}
- function rows(events,title,note){
+ function grid(items){back.hidden=false;body.innerHTML='<div class="ccs-grid"></div>';items.forEach(x=>{const b=document.createElement('button');b.type='button';b.innerHTML=(x.logo?'<img src="'+esc(x.logo)+'" alt="">':'')+'<span>'+esc(x.name)+'<small>'+esc(x.sub||'')+'</small></span>';b.onclick=()=>{run++;picked=x.name;x.go();};body.firstChild.appendChild(b);});}
+ async function league(path){const id=++run;picked='';back.hidden=path==='*';if(path==='*'){grid(DIR.filter(x=>x.kind==='team'&&/^(football\/nfl|basketball\/nba|baseball\/mlb|hockey\/nhl)$/.test(x.path)).map(toItem));body.insertAdjacentHTML('afterbegin','<p>Popular teams. Type any team or athlete above, or pick a league.</p>');back.hidden=true;body.scrollTop=0;return;}if(SOLO.test(path))return tour(path,id);
+  say('Loading teams…');const items=await teamIndex(path);if(id!==run)return;grid(items.length?items:DIR.filter(x=>x.path===path&&x.kind==='team').map(toItem));if(!body.firstChild.children.length)fail();}
+ function rows(events,title,note){back.hidden=false;
   events.sort((a,b)=>new Date(a.date)-new Date(b.date));
   body.innerHTML='<h4>'+esc(title)+'</h4>'+(note?'<p>'+esc(note)+'</p>':'')+(events.length?'':'<p>ESPN has not published games for this season yet.</p>')+events.map(e=>{
    const c=e.competitions?.[0]||{},st=c.status?.type||e.status?.type||{},two=c.competitors?.length===2&&c.competitors.every(t=>t.team);
@@ -9678,12 +9680,20 @@ var sc=document.createElement('script');sc.async=true;sc.src='https://itunes.app
    return '<div class="ccs-row"><span>'+esc(when)+'<small>Phoenix time</small></span><span>'+esc(e.name||e.shortName)+'<small>'+esc([c.venue?.fullName,tv].filter(Boolean).join(' · '))+'</small></span><span>'+esc(score||st.shortDetail||'')+(/^https:/.test(link||'')?'<small><a target="_blank" rel="noopener" href="'+esc(link)+'">Details ↗</a></small>':'')+'</span></div>';}).join('');
   body.scrollTop=0;
  }
- async function team(path,tid,name,extra){const id=++run;say('Loading '+name+'…');
+ async function team(path,tid,name,extra){const id=++run;picked=name;say('Loading '+name+'…');
   const urls=[...new Set([path,...(extra||[])])].flatMap(p=>{const base=API+p+'/teams/'+tid+'/schedule';return ['',...(p.startsWith('soccer/')?['?fixture=true']:['?seasontype=2','?seasontype=3'])].map(q=>base+q);});
   const got=await Promise.allSettled(urls.map(get));if(id!==run)return;
-  const ok=got.filter(r=>r.status==='fulfilled');if(!ok.length)return fail();
+  const ok=got.filter(r=>r.status==='fulfilled');
   const all=new Map();ok.forEach(r=>(r.value.events||[]).forEach(e=>all.set(e.id,e)));
-  rows([...all.values()],name+' · current season');
+  if(all.size)return rows([...all.values()],name+' · current season');
+  // Backup: pull the team's games out of the league scoreboard.
+  const day=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10).replace(/-/g,'');
+  const boards=await Promise.allSettled([...new Set([path,...(extra||[])])].map(p=>get(API+p+'/scoreboard?limit=1000&dates='+day(-30)+'-'+day(120))));if(id!==run)return;
+  const good=boards.filter(r=>r.status==='fulfilled');
+  good.forEach(r=>(r.value.events||[]).forEach(e=>{if(e.competitions?.[0]?.competitors?.some(c=>String(c.team?.id??c.id)===String(tid)))all.set(e.id,e);}));
+  if(all.size)return rows([...all.values()],name+' · recent and upcoming games');
+  if(!ok.length)return fail();
+  rows([],name+' · current season');
  }
  async function tour(path,id,who){
   try{const y=new Date().getFullYear();const got=await Promise.allSettled([y,y+1].map(n=>get(API+path+'/scoreboard?limit=1000&dates='+n)));if(id!==run)return;
@@ -9785,7 +9795,7 @@ var sc=document.createElement('script');sc.async=true;sc.src='https://itunes.app
  const usable=x=>x?.id&&x.displayName&&x.sport&&(x.sport==='soccer'||L.some(v=>v[0]===x.sport+'/'+(x.defaultLeagueSlug||x.league)));
 
  // Turn a built-in entry into a live ESPN record when it is clicked.
- async function open(e){const id=++run;say('Loading '+e.name+'…');
+ async function open(e){const id=++run;picked=e.name;say('Loading '+e.name+'…');
   if(e.kind==='player'){
    if(SOLO.test(e.path))return tour(e.path,id,e.name);
    const sport=e.path.split('/')[0],found=(await lookup(e.name)).filter(x=>x.sport===sport&&usable(x));if(id!==run)return;
@@ -9799,7 +9809,12 @@ var sc=document.createElement('script');sc.async=true;sc.src='https://itunes.app
    if(hit)others=all.filter(x=>x.id===hit.id).map(x=>x.path);
   }
   if(id!==run)return;
-  if(!hit)return fail();
+  if(!hit){
+   const found=(await get(WEB+'search?limit=20&type=team&query='+encodeURIComponent(e.name)).then(j=>j.items||[]).catch(()=>[])).filter(x=>x.id&&(x.sport+'/').startsWith(sport.split('/')[0]+'/'));if(id!==run)return;
+   const t=found.find(x=>(x.defaultLeagueSlug||x.league)===e.path.split('/')[1]&&wanted.includes(core(x.displayName)))||found.find(x=>wanted.includes(core(x.displayName))&&(sport==='soccer/'||(x.defaultLeagueSlug||x.league)===e.path.split('/')[1]));
+   if(!t)return fail();
+   return team(e.path,t.id,t.displayName);
+  }
   team(hit.path,hit.id,hit.name,others);
  }
  const logoCache=new Map();
@@ -9839,7 +9854,7 @@ var sc=document.createElement('script');sc.async=true;sc.src='https://itunes.app
  function hide(){clearTimeout(timer);typed++;list.hidden=true;active=-1;input.setAttribute('aria-expanded','false');}
  function show(items,done){list.hidden=false;active=-1;input.setAttribute('aria-expanded','true');list.innerHTML=items.length?'':'<p>'+(done?'No close match. Try a city, nickname or last name.':'Searching…')+'</p>';
   if(items.note)list.innerHTML='<p>'+esc(items.note)+'</p>'+list.innerHTML;
-  items.slice(0,12).forEach(x=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.innerHTML=(x.logo?'<img src="'+esc(x.logo)+'" alt="">':'<i></i>')+'<span>'+esc(x.name)+'<small>'+esc(x.sub)+'</small></span>';b.onclick=()=>{input.value=x.name;hide();x.go();};list.appendChild(b);});}
+  items.slice(0,12).forEach(x=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.innerHTML=(x.logo?'<img src="'+esc(x.logo)+'" alt="">':'<i></i>')+'<span>'+esc(x.name)+'<small>'+esc(x.sub)+'</small></span>';b.onclick=()=>{input.value=x.name;hide();picked=x.name;x.go();};list.appendChild(b);});}
  input.addEventListener('input',()=>{hide();const q=norm(input.value),id=typed;if(q.length<2)return;const push=(items,done)=>{if(id===typed&&(active<0))show(items,done);};push(local(q),false);timer=setTimeout(()=>suggest(q,push),220);});
  window.addEventListener('keydown',e=>{if(e.target!==input||list.hidden)return;const o=[...list.querySelectorAll('button')];if(['Escape','Enter','ArrowUp','ArrowDown'].includes(e.key))e.stopImmediatePropagation();
   if(e.key==='Escape'){e.preventDefault();hide();}
@@ -9847,10 +9862,11 @@ var sc=document.createElement('script');sc.async=true;sc.src='https://itunes.app
   else if(e.key==='Enter'&&active>=0){e.preventDefault();o[active].click();}
   else if(e.key==='Enter'){e.preventDefault();form.requestSubmit();}},true);
  dlg.addEventListener('click',e=>{if(!form.contains(e.target))hide();});dlg.addEventListener('close',hide);
- async function search(q){hide();const id=++run;const paint=(items,done)=>{if(id!==run)return;if(!items.length){say(done?'No close match found. Try a city, nickname or last name.':'Searching teams and athletes…');return;}grid(items.slice(0,60));if(items.note)body.insertAdjacentHTML('afterbegin','<p>'+esc(items.note)+'</p>');};
+ async function search(q){hide();const id=++run;picked='';const paint=(items,done)=>{if(id!==run)return;if(!items.length){say(done?'No close match found. Try a city, nickname or last name.':'Searching teams and athletes…');return;}grid(items.slice(0,60));if(items.note)body.insertAdjacentHTML('afterbegin','<p>'+esc(items.note)+'</p>');};
   paint(local(norm(q)),false);await suggest(norm(q),paint);}
  document.getElementById('ccSchedOpen').addEventListener('click',()=>{dlg.showModal();if(!body.innerHTML)league(sel.value);});
  dlg.querySelector('.x').onclick=()=>dlg.close();
+ back.onclick=()=>{hide();input.value='';sel.value='*';league('*');};
  sel.onchange=()=>{input.value='';hide();league(sel.value);};
  dlg.querySelector('form').onsubmit=e=>{e.preventDefault();const q=input.value.trim();q?search(q):league(sel.value);};
 })();
