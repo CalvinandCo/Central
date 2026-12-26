@@ -12239,6 +12239,9 @@ Object.assign(window,{
 (function(){
  const root=document.getElementById('newsTab'); if(!root)return;
  const google=(q)=>'https://news.google.com/rss/search?q='+encodeURIComponent(q)+'&hl=en-US&gl=US&ceid=US:en';
+ const forbesBiz=['https://www.forbes.com/business/feed/','https://flipboard.com/@forbes/business-f4b93odaz.rss',google('site:forbes.com business')];
+ const forbesTech=['https://www.forbes.com/innovation/feed2/','https://flipboard.com/@forbes/innovation-slhud51fz.rss',google('site:forbes.com technology OR AI')];
+ const forbesLead=['https://www.forbes.com/leadership/feed/','https://flipboard.com/@forbes/leadership-bs0je34pz.rss',google('site:forbes.com leadership OR entrepreneurs')];
  const feeds={
   top:[
    {name:'BBC News',url:'https://feeds.bbci.co.uk/news/rss.xml'},
@@ -12255,7 +12258,7 @@ Object.assign(window,{
   business:[
    {name:'BBC Business',url:'https://feeds.bbci.co.uk/news/business/rss.xml'},
    {name:'The Guardian Business',url:'https://www.theguardian.com/uk/business/rss'},
-   {name:'Forbes',url:google('site:forbes.com business OR companies OR leadership')},
+   {name:'Forbes',urls:forbesBiz},
    {name:'CNBC',url:google('site:cnbc.com business markets economy')},
    {name:'The Wall Street Journal',url:google('site:wsj.com business')}
   ],
@@ -12263,13 +12266,13 @@ Object.assign(window,{
    {name:'BBC Technology',url:'https://feeds.bbci.co.uk/news/technology/rss.xml'},
    {name:'The Guardian Technology',url:'https://www.theguardian.com/uk/technology/rss'},
    {name:'TechCrunch',url:'https://techcrunch.com/feed/'},
-   {name:'Forbes',url:google('site:forbes.com technology artificial intelligence')},
+   {name:'Forbes',urls:forbesTech},
    {name:'CNBC',url:google('site:cnbc.com technology artificial intelligence')}
   ],
   forbes:[
-   {name:'Forbes · Business',url:google('site:forbes.com business')},
-   {name:'Forbes · Technology',url:google('site:forbes.com technology OR AI')},
-   {name:'Forbes · Leadership',url:google('site:forbes.com leadership OR entrepreneurs')}
+   {name:'Forbes · Business',urls:forbesBiz},
+   {name:'Forbes · Technology',urls:forbesTech},
+   {name:'Forbes · Leadership',urls:forbesLead}
   ],
   markets:[
    {name:'The Wall Street Journal',url:'https://feeds.content.dowjones.io/public/rss/RSSMarketsMain'},
@@ -12307,7 +12310,15 @@ Object.assign(window,{
   });
  }
  async function fetchPublisher(feed){
-  const endpoint='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feed.url);
+  let failure;
+  for(const address of feed.urls||[feed.url]){
+   try{const items=await fetchFeed(feed,address);if(items.length)return items;}catch(e){failure=e;}
+  }
+  if(failure)throw failure;
+  return [];
+ }
+ async function fetchFeed(feed,address){
+  const endpoint='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(address);
   const response=await fetch(endpoint,{cache:'no-store'});
   if(!response.ok)throw new Error(feed.name+' returned HTTP '+response.status);
   const data=await response.json();
