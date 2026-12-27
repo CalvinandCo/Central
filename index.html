@@ -1,6 +1,54 @@
 <!DOCTYPE html>
 
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<html lang="en"><head>
+<meta charset="utf-8">
+<style>
+html.cc-loading{background:#030617}
+html.cc-loading body{opacity:0!important}
+html.cc-loading::after{content:"Calvin & Co.";position:fixed;inset:0;display:grid;place-items:center;color:#dbeafe;font:500 1.6rem Georgia,serif}
+</style>
+<script id="cc-smooth-open">
+(()=>{
+ const h=document.documentElement;h.classList.add('cc-loading');
+ const show=()=>h.classList.remove('cc-loading');
+ document.addEventListener('DOMContentLoaded',()=>{
+  setTimeout(show,3000); /* never wait longer than this for fonts */
+  /* two frames lets the page's own start-up styling and font requests happen */
+  requestAnimationFrame(()=>requestAnimationFrame(()=>(document.fonts?document.fonts.ready:Promise.resolve()).then(show,show)));
+ });
+ setTimeout(show,15000);
+})();
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@200;400;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&amp;display=swap">
+
+<script id="cc-return-to-spot">
+(()=>{
+ const K='calvinReturnSpot';let timer;
+ const read=()=>{try{const v=JSON.parse(localStorage.getItem(K));return v&&Date.now()-v.t<18e5?v:null}catch(_){return null}};
+ const save=()=>{try{localStorage.setItem(K,JSON.stringify({y:window.scrollY,tab:window.__calvinCurrentMainTab||'',t:Date.now()}))}catch(_){}};
+ const stop=()=>clearInterval(timer);
+ function back(){
+  const v=read();if(!v||document.hidden)return;
+  try{localStorage.removeItem(K)}catch(_){}
+  if(v.tab&&v.tab!==window.__calvinCurrentMainTab&&typeof window.switchMainTab==='function')window.switchMainTab(v.tab);
+  stop();let n=0;
+  /* retry while the page finishes laying out; any touch or wheel hands control back */
+  timer=setInterval(()=>{window.scrollTo({top:v.y,behavior:'instant'});if(++n>12)stop();},150);
+ }
+ ['touchstart','wheel'].forEach(e=>window.addEventListener(e,stop,{passive:true,capture:true}));
+ window.addEventListener('click',e=>{
+  const el=e.target.closest&&e.target.closest('a,button,[role=button]');if(!el)return;
+  if(el.matches('a[href^="http"]'))return save();
+  if(/[✕✖×]|close|exit/i.test(el.textContent+' '+(el.getAttribute('aria-label')||'')))setTimeout(back,60);
+ },true);
+ const open=window.open;window.open=function(){if(!read())save();return open.apply(window,arguments);};
+ document.addEventListener('visibilitychange',()=>setTimeout(back,60));
+ window.addEventListener('pageshow',()=>setTimeout(back,60));
+ window.addEventListener('load',()=>setTimeout(back,200));
+})();
+</script><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
 <meta http-equiv="Pragma" content="no-cache"/>
 <meta http-equiv="Expires" content="0"/>
@@ -11612,7 +11660,7 @@ function calvinRememberTab(tab){
  try{localStorage.setItem(CALVIN_ACTIVE_TAB_KEY,tab)}catch(_){}
  try{sessionStorage.setItem(CALVIN_ACTIVE_TAB_KEY,tab)}catch(_){}
  // URL hash is a durable fallback for static hosting and restrictive storage contexts.
- try{history.replaceState(null,"",location.pathname+location.search+"#tab="+encodeURIComponent(tab))}catch(_){}
+ try{history.replaceState(null,"",location.pathname+location.search+"#tab="+encodeURIComponent(tab==="arcade"?"automation":tab))}catch(_){}
 }
 function calvinGetRememberedTab(){
  // The last explicit in-app selection is authoritative. Some mobile browsers
@@ -11620,7 +11668,7 @@ function calvinGetRememberedTab(){
  try{const v=sessionStorage.getItem(CALVIN_ACTIVE_TAB_KEY);if(CALVIN_VALID_TABS.has(v))return v}catch(_){}
  try{const v=localStorage.getItem(CALVIN_ACTIVE_TAB_KEY);if(CALVIN_VALID_TABS.has(v))return v}catch(_){}
  let fromHash="";
- try{const m=location.hash.match(/^#tab=([^&]+)/);if(m)fromHash=decodeURIComponent(m[1])}catch(_){}
+ try{const m=location.hash.match(/^#tab=([^&]+)/);if(m)fromHash=decodeURIComponent(m[1]);if(fromHash==="automation")fromHash="arcade"}catch(_){}
  if(CALVIN_VALID_TABS.has(fromHash))return fromHash;
  return "landing";
 }
